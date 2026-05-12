@@ -1,0 +1,41 @@
+# Dependencies
+node_modules/
+vendor/
+
+# Environment files
+.env
+.env.local
+.env.*.local
+
+# Build outputs
+.next/
+dist/
+build/
+out/
+
+# Laravel storage & cache
+backend-fresh/storage/logs/
+backend-fresh/storage/framework/cache/
+backend-fresh/storage/framework/sessions/
+backend-fresh/storage/framework/views/
+backend-fresh/bootstrap/cache/
+
+# Unused backend copy
+backend/backend-fresh/
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# Misc
+q-dev-chat-*.md
+temp_token.txt

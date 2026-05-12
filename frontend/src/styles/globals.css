@@ -1,0 +1,184 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --color-gov-navy:  #0D1117;
+  --color-gov-blue:  #2563EB;
+  --color-gov-sky:   #38BDF8;
+  --color-emergency: #DC2626;
+  --color-success:   #10B981;
+  --color-warning:   #F59E0B;
+  --font-sans: "Inter", system-ui, sans-serif;
+}
+
+@layer base {
+  *, *::before, *::after {
+    box-sizing: border-box;
+    padding: 0;
+    margin: 0;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #F5F7FA;
+    color: #111827;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  .leaflet-container { width: 100%; height: 100%; z-index: 1; }
+}
+
+/* ═══════════════════════════════════════════
+   DARK MODE  —  outside @layer to win cascade
+   Palette:
+     body bg      #0D1117  (deep navy)
+     surface      #161B22  (card bg)
+     elevated     #1C2333  (hover / raised)
+     border       #30363D  (subtle border)
+     border-strong #484F58 (visible border)
+     text-primary  #E6EDF3
+     text-secondary #8B949E
+     text-muted    #6E7681
+   ═══════════════════════════════════════════ */
+
+/* Dark mode is scoped to .dark-scope — applied only on admin/user layout divs */
+
+.dark-scope {
+  background-color: #0D1117;
+  color: #E6EDF3;
+}
+
+/* Backgrounds */
+.dark-scope .bg-white       { background-color: #161B22 !important; }
+.dark-scope .bg-slate-50    { background-color: #0D1117 !important; }
+.dark-scope .bg-slate-100   { background-color: #1C2333 !important; }
+.dark-scope .bg-slate-200   { background-color: #30363D !important; }
+
+/* Borders */
+.dark-scope .border-slate-100 { border-color: #30363D !important; }
+.dark-scope .border-slate-200 { border-color: #484F58 !important; }
+
+/* Text */
+.dark-scope .text-slate-900 { color: #E6EDF3 !important; }
+.dark-scope .text-slate-800 { color: #CDD9E5 !important; }
+.dark-scope .text-slate-700 { color: #ADBAC7 !important; }
+.dark-scope .text-slate-600 { color: #8B949E !important; }
+.dark-scope .text-slate-500 { color: #6E7681 !important; }
+
+/* Shadow */
+.dark-scope .shadow-sm { box-shadow: 0 1px 3px rgba(0,0,0,0.6) !important; }
+
+/* Form inputs */
+.dark-scope input,
+.dark-scope select,
+.dark-scope textarea {
+  background-color: #0D1117 !important;
+  color: #E6EDF3 !important;
+  border-color: #30363D !important;
+}
+.dark-scope input::placeholder,
+.dark-scope textarea::placeholder { color: #6E7681 !important; }
+
+/* Hover states */
+.dark-scope .hover\:bg-slate-50:hover  { background-color: #1C2333 !important; }
+.dark-scope .hover\:bg-slate-100:hover { background-color: #1C2333 !important; }
+.dark-scope .hover\:bg-red-50:hover    { background-color: #1C2333 !important; }
+.dark-scope .hover\:bg-blue-50:hover   { background-color: #1C2333 !important; }
+.dark-scope .hover\:bg-amber-50:hover  { background-color: #1C2333 !important; }
+.dark-scope .hover\:text-slate-900:hover { color: #E6EDF3 !important; }
+.dark-scope tr.hover\:bg-slate-50:hover { background-color: #1C2333 !important; }
+
+/* Divide lines */
+.dark-scope .divide-slate-50  > * + * { border-color: #30363D !important; }
+.dark-scope .divide-y > * + *          { border-color: #30363D !important; }
+
+/* ═══════════════════════════════════════════
+   COMPACT MODE
+   ═══════════════════════════════════════════ */
+[data-compact="true"] .p-4           { padding: 0.5rem !important; }
+[data-compact="true"] .p-5           { padding: 0.75rem !important; }
+[data-compact="true"] .p-6           { padding: 1rem !important; }
+[data-compact="true"] .space-y-6 > * + * { margin-top: 0.75rem !important; }
+[data-compact="true"] .space-y-4 > * + * { margin-top: 0.5rem !important; }
+[data-compact="true"] .rounded-2xl   { border-radius: 0.75rem !important; }
+[data-compact="true"] .text-2xl      { font-size: 1.25rem !important; }
+[data-compact="true"] .gap-4         { gap: 0.5rem !important; }
+[data-compact="true"] .gap-6         { gap: 0.75rem !important; }
+
+/* ═══════════════════════════════════════════
+   FONT SIZES
+   ═══════════════════════════════════════════ */
+[data-font="small"]  { font-size: 13px; }
+[data-font="normal"] { font-size: 15px; }
+[data-font="large"]  { font-size: 17px; }
+
+@layer components {
+  .glass-card {
+    background-color: rgb(255 255 255 / 0.85);
+    backdrop-filter: blur(16px);
+    border: 1px solid rgb(255 255 255 / 0.25);
+    box-shadow: 0 8px 32px rgb(0 0 0 / 0.08);
+  }
+
+  .btn-primary {
+    padding: 0.5rem 1rem;
+    background-color: #2563EB;
+    color: #fff;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    transition: background-color 0.15s;
+    cursor: pointer;
+  }
+  .btn-primary:hover    { background-color: #1D4ED8; }
+  .btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+  .btn-secondary {
+    padding: 0.5rem 1rem;
+    background-color: #F0F4FF;
+    color: #1E40AF;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    transition: background-color 0.15s;
+    cursor: pointer;
+  }
+  .btn-secondary:hover { background-color: #DBEAFE; }
+
+  .btn-danger {
+    padding: 0.5rem 1rem;
+    background-color: #DC2626;
+    color: #fff;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    transition: background-color 0.15s;
+    cursor: pointer;
+  }
+  .btn-danger:hover { background-color: #B91C1C; }
+
+  .input-field {
+    width: 100%;
+    padding: 0.625rem 1rem;
+    border: 1.5px solid #E5E7EB;
+    border-radius: 0.75rem;
+    color: #111827;
+    background-color: #fff;
+    transition: all 0.15s;
+    outline: none;
+    font-size: 0.875rem;
+  }
+  .input-field::placeholder { color: #9CA3AF; }
+  .input-field:focus {
+    border-color: #2563EB;
+    box-shadow: 0 0 0 3px rgb(37 99 235 / 0.12);
+  }
+}
+
+@layer utilities {
+  .scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-hide::-webkit-scrollbar { display: none; }
+}
