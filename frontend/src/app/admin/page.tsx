@@ -42,10 +42,11 @@ export default function AdminDashboardPage() {
   useEffect(() => {
     const fetchAll = async () => {
       try {
-        const [statsRes, requestsRes, dailyRes] = await Promise.all([
+        const [statsRes, requestsRes, dailyRes, allReqsRes] = await Promise.all([
           api.get('/admin/dashboard'),
           api.get('/admin/rescue-requests', { params: { per_page: 5 } }),
           api.get('/admin/reports/daily-emergencies'),
+          api.get('/admin/rescue-requests', { params: { per_page: 200 } }),
         ]);
 
         setStats(statsRes.data.data);
@@ -60,8 +61,8 @@ export default function AdminDashboardPage() {
         });
         setWeeklyData(weekly);
 
-        // Build pie from recent requests emergency types
-        const allReqs: RecentRequest[] = requestsRes.data.data || [];
+        // Build pie from ALL requests emergency types
+        const allReqs: RecentRequest[] = allReqsRes.data.data || [];
         const typeCounts: Record<string, number> = {};
         allReqs.forEach((r) => {
           typeCounts[r.emergency_type] = (typeCounts[r.emergency_type] || 0) + 1;

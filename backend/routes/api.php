@@ -69,6 +69,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/admin/rescue-requests/{id}', [AdminRescueController::class, 'update']);
         Route::post('/admin/rescue-requests/{id}/assign', [AdminRescueController::class, 'assign']);
         Route::post('/admin/rescue-requests/{id}/complete', [AdminRescueController::class, 'complete']);
+        Route::post('/admin/rescue-requests/{id}/cancel', [AdminRescueController::class, 'cancel']);
 
         // Evacuation Centers
         Route::apiResource('/admin/evacuation-centers', EvacuationController::class);

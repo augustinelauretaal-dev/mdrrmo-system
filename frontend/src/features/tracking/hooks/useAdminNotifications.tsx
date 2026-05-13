@@ -8,6 +8,7 @@ import { useTrackingStore } from '@/features/tracking/store/trackingStore';
 import { useSettingsStore } from '@/store/settingsStore';
 import { RescueRequest } from '@/types/rescue.types';
 import toast from 'react-hot-toast';
+import { Siren, Flame, Droplets, MountainSnow, Car, UserSearch, AlertTriangle, X } from 'lucide-react';
 
 let audioCtx: AudioContext | null = null;
 let audioUnlocked = false;
@@ -129,40 +130,8 @@ export function useAdminNotifications() {
           if (soundAlertsRef.current) playAlarm();
 
           toast.custom(
-            (t) => (
-              <div
-                className={`flex items-start gap-3 px-4 py-3 rounded-2xl shadow-2xl transition-all ${
-                  t.visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2'
-                }`}
-                style={{
-                  background: '#DC2626',
-                  border: '2px solid #ef4444',
-                  maxWidth: '360px',
-                  boxShadow: '0 20px 60px rgba(220,38,38,0.5)',
-                }}
-              >
-                <span className="text-xl flex-shrink-0">🚨</span>
-                <div className="flex-1 min-w-0">
-                  <p className="font-bold text-white text-sm leading-tight">
-                    SOS from {req.user?.full_name ?? 'Unknown'}
-                  </p>
-                  <p className="text-red-200 text-xs mt-1 capitalize">
-                    {req.emergency_type.replace(/_/g, ' ')} · {req.user?.barangay ?? 'Unknown'}
-                  </p>
-                </div>
-                <button
-                  onClick={() => toast.dismiss(t.id)}
-                  className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded-full bg-red-500 hover:bg-red-400 text-white text-xs font-bold transition-colors mt-0.5"
-                >
-                  ✕
-                </button>
-              </div>
-            ),
-            {
-              id: `sos-${req.id}`,
-              duration: 15000,
-              position: 'bottom-right',
-            }
+            (t) => <SosToast t={t} req={req} />,
+            { id: `sos-${req.id}`, duration: 15000, position: 'bottom-right' }
           );
         });
       } catch {
@@ -174,4 +143,71 @@ export function useAdminNotifications() {
     const interval = setInterval(poll, 3000);
     return () => clearInterval(interval);
   }, [user?.role, addNotification, setRescueRequests]);
+}
+
+// ── Emergency type config ──────────────────────────────────────────────────────
+const emergencyConfig: Record<string, {
+  Icon: React.ComponentType<{ size?: number; className?: string }>;
+  label: string;
+  iconBg: string;
+  iconColor: string;
+}> = {
+  medical:        { Icon: Siren,         label: 'Medical Emergency', iconBg: 'bg-red-100',    iconColor: 'text-red-600'    },
+  fire:           { Icon: Flame,         label: 'Fire',              iconBg: 'bg-orange-100', iconColor: 'text-orange-600' },
+  flood:          { Icon: Droplets,      label: 'Flood',             iconBg: 'bg-blue-100',   iconColor: 'text-blue-600'   },
+  landslide:      { Icon: MountainSnow,  label: 'Landslide',         iconBg: 'bg-amber-100',  iconColor: 'text-amber-700'  },
+  accident:       { Icon: Car,           label: 'Accident',          iconBg: 'bg-yellow-100', iconColor: 'text-yellow-700' },
+  missing_person: { Icon: UserSearch,    label: 'Missing Person',    iconBg: 'bg-purple-100', iconColor: 'text-purple-600' },
+  other:          { Icon: AlertTriangle, label: 'Emergency',         iconBg: 'bg-slate-100',  iconColor: 'text-slate-600'  },
+};
+
+function SosToast({ t, req }: { t: { id: string; visible: boolean }; req: RescueRequest }) {
+  const cfg = emergencyConfig[req.emergency_type] ?? emergencyConfig.other;
+  const { Icon, label, iconBg, iconColor } = cfg;
+  const name = req.user?.full_name ?? 'Unknown Citizen';
+  const barangay = req.user?.barangay ?? 'Unknown Location';
+
+  return (
+    <div
+      className={`
+        w-[360px] bg-white rounded-2xl border border-slate-100 border-l-4 border-l-red-500
+        overflow-hidden transition-all duration-300
+        ${t.visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3'}
+      `}
+      style={{ boxShadow: '0 8px 32px rgba(0,0,0,0.12), 0 2px 8px rgba(0,0,0,0.06)' }}
+    >
+      {/* Top urgency bar */}
+      <div className="flex items-center gap-2 bg-red-600 px-4 py-2">
+        <span className="w-2 h-2 rounded-full bg-white animate-pulse" />
+        <p className="text-[11px] font-bold uppercase tracking-widest text-white">Incoming SOS Request</p>
+      </div>
+
+      {/* Body */}
+      <div className="flex items-start gap-3.5 p-4">
+        <div className={`w-11 h-11 rounded-xl flex items-center justify-center flex-shrink-0 ${iconBg}`}>
+          <Icon size={20} className={iconColor} />
+        </div>
+
+        <div className="flex-1 min-w-0">
+          <p className="text-sm font-bold text-slate-800 leading-snug">{name}</p>
+          <div className="flex items-center gap-2 mt-1.5 flex-wrap">
+            <span className="text-[11px] font-semibold bg-red-50 text-red-600 border border-red-200 px-2 py-0.5 rounded-md">
+              {label}
+            </span>
+            <span className="text-[11px] text-slate-400 font-medium">Brgy. {barangay}</span>
+          </div>
+          {req.description && (
+            <p className="text-xs text-slate-500 mt-1.5 leading-relaxed line-clamp-2">{req.description}</p>
+          )}
+        </div>
+
+        <button
+          onClick={() => toast.dismiss(t.id)}
+          className="flex-shrink-0 w-7 h-7 flex items-center justify-center rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 transition-colors"
+        >
+          <X size={14} />
+        </button>
+      </div>
+    </div>
+  );
 }

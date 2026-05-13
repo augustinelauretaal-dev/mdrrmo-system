@@ -33,9 +33,11 @@ type CreateForm = typeof EMPTY_FORM;
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+      onClick={onClose}>
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
-        className="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden">
+        className="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden"
+        onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50">
           <h3 className="font-bold text-slate-900">{title}</h3>
           <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
@@ -170,6 +172,23 @@ export default function CitizensPage() {
     setEditUser(u);
     setEditForm({ full_name: u.full_name, phone_number: u.phone_number || '', address: u.address || '', barangay: u.barangay || '', role: (u.role as Role) });
   };
+
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (deleteUser)  { setDeleteUser(null); return; }
+        if (editUser)    { setEditUser(null); return; }
+        if (showCreate)  { setShowCreate(false); return; }
+      }
+      if (e.key === 'Enter' && !saving && !deleting) {
+        if (deleteUser)  { handleDelete(); return; }
+        if (editUser)    { handleEdit(); return; }
+        if (showCreate)  { handleCreate(); return; }
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [showCreate, editUser, deleteUser, saving, deleting, createForm, editForm]);
 
   const inputCls = 'w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500';
   const labelCls = 'block text-xs font-semibold text-slate-600 mb-1.5';

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Bell, CheckCheck, AlertCircle, Radio, Building, X, Clock } from 'lucide-react';
+import { Bell, CheckCheck, Building, X, Clock, XCircle, Users, Megaphone, CloudLightning, ShieldAlert } from 'lucide-react';
 import { UserAlert } from '@/types/common.types';
 import { formatRelative } from '@/lib/formatters';
 import { api } from '@/lib/axios-instance';
@@ -12,24 +12,36 @@ import { useUserNotifications } from '@/hooks/useUserNotifications';
 import toast from 'react-hot-toast';
 
 const alertIcons: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
-  announcement: Radio,
-  rescue_assigned: AlertCircle,
+  announcement: Megaphone,
+  rescue_assigned: ShieldAlert,
+  rescue_cancelled: XCircle,
   evacuation_order: Building,
-  weather_warning: AlertCircle,
-  team_update: AlertCircle,
+  weather_warning: CloudLightning,
+  team_update: Users,
 };
 
 const alertColors: Record<string, string> = {
   announcement: 'bg-blue-100 text-blue-600',
-  rescue_assigned: 'bg-green-100 text-green-600',
+  rescue_assigned: 'bg-emerald-100 text-emerald-600',
+  rescue_cancelled: 'bg-red-100 text-red-500',
   evacuation_order: 'bg-orange-100 text-orange-600',
-  weather_warning: 'bg-yellow-100 text-yellow-600',
+  weather_warning: 'bg-amber-100 text-amber-600',
   team_update: 'bg-purple-100 text-purple-600',
+};
+
+const alertBadgeColors: Record<string, string> = {
+  announcement: 'bg-blue-50 text-blue-600 border-blue-200',
+  rescue_assigned: 'bg-emerald-50 text-emerald-600 border-emerald-200',
+  rescue_cancelled: 'bg-red-50 text-red-500 border-red-200',
+  evacuation_order: 'bg-orange-50 text-orange-600 border-orange-200',
+  weather_warning: 'bg-amber-50 text-amber-600 border-amber-200',
+  team_update: 'bg-purple-50 text-purple-600 border-purple-200',
 };
 
 const alertTypeLabels: Record<string, string> = {
   announcement: 'Announcement',
   rescue_assigned: 'Rescue Assigned',
+  rescue_cancelled: 'Request Cancelled',
   evacuation_order: 'Evacuation Order',
   weather_warning: 'Weather Warning',
   team_update: 'Team Update',
@@ -66,14 +78,13 @@ export default function NotificationsPage() {
   useUserNotifications({
     onNewAlert: (alert) => {
       setAlerts((prev) => {
-        // Avoid duplicates (announcement uses negative id as temp)
         const exists = prev.some((a) => a.id === alert.id);
         if (exists) return prev;
         return [alert, ...prev];
       });
-      toast.success(alert.title, { duration: 4000 });
     },
   });
+
 
   const markAllRead = async () => {
     try {
@@ -150,33 +161,38 @@ export default function NotificationsPage() {
                   initial={{ opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
                   onClick={() => handleSelect(alert)}
-                  className="w-full flex items-start gap-3 p-3 rounded-2xl border text-left transition-all"
+                  className="w-full flex items-start gap-3 p-3.5 rounded-2xl border text-left transition-all"
                   style={{
                     backgroundColor: isSelected
-                      ? (darkMode ? '#1F2D3D' : '#DBEAFE')
+                      ? (darkMode ? '#1F2D3D' : '#EFF6FF')
                       : (!alert.is_read ? unreadBg : cardBg),
                     borderColor: isSelected
-                      ? '#2563EB'
+                      ? '#3B82F6'
                       : (!alert.is_read ? unreadBorder : cardBorder),
-                    boxShadow: isSelected ? '0 0 0 2px #2563EB33' : undefined,
+                    boxShadow: isSelected ? '0 0 0 2px #3B82F620' : undefined,
                   }}
                 >
-                  <div className={cn('w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0', color)}>
-                    <Icon size={16} />
+                  <div className={cn('w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5', color)}>
+                    <Icon size={15} />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-start justify-between gap-1">
-                      <p className="text-sm font-bold truncate" style={{ color: textPrimary }}>
+                    <div className="flex items-start justify-between gap-2">
+                      <p className={cn('text-sm font-semibold truncate', !alert.is_read ? 'font-bold' : '')} style={{ color: textPrimary }}>
                         {alert.title}
                       </p>
                       {!alert.is_read && (
-                        <span className="w-2 h-2 bg-blue-600 rounded-full flex-shrink-0 mt-1.5" />
+                        <span className="w-2 h-2 bg-blue-500 rounded-full flex-shrink-0 mt-1.5" />
                       )}
                     </div>
-                    <p className="text-xs truncate mt-0.5" style={{ color: textMuted }}>{alert.message}</p>
-                    <p className="text-xs mt-1" style={{ color: darkMode ? '#6E7681' : '#94A3B8' }}>
-                      {formatRelative(alert.created_at)}
-                    </p>
+                    <p className="text-xs truncate mt-0.5 leading-relaxed" style={{ color: textMuted }}>{alert.message}</p>
+                    <div className="flex items-center gap-2 mt-1.5">
+                      <span className={cn('text-[10px] font-semibold px-1.5 py-0.5 rounded-md border', alertBadgeColors[alert.alert_type] || 'bg-slate-50 text-slate-500 border-slate-200')}>
+                        {alertTypeLabels[alert.alert_type] || alert.alert_type}
+                      </span>
+                      <span className="text-[11px]" style={{ color: darkMode ? '#6E7681' : '#94A3B8' }}>
+                        {formatRelative(alert.created_at)}
+                      </span>
+                    </div>
                   </div>
                 </motion.button>
               );
@@ -229,24 +245,41 @@ export default function NotificationsPage() {
               </div>
 
               {/* Detail body */}
-              <div className="flex-1 p-6 space-y-5">
-                <div className="flex items-center gap-2 text-xs" style={{ color: textMuted }}>
-                  <Clock size={13} />
-                  <span>{formatRelative(selected.created_at)}</span>
+              <div className="flex-1 p-6 space-y-4 overflow-y-auto">
+                {/* Meta row */}
+                <div className="flex items-center gap-3 flex-wrap">
+                  <span className={cn('text-xs font-semibold px-2.5 py-1 rounded-lg border', alertBadgeColors[selected.alert_type] || 'bg-slate-50 text-slate-500 border-slate-200')}>
+                    {alertTypeLabels[selected.alert_type] || selected.alert_type}
+                  </span>
+                  <div className="flex items-center gap-1.5 text-xs" style={{ color: textMuted }}>
+                    <Clock size={12} />
+                    <span>{formatRelative(selected.created_at)}</span>
+                  </div>
                   {selected.is_read && (
-                    <>
-                      <span style={{ color: dividerColor }}>·</span>
-                      <span className="text-green-500 font-medium">Read</span>
-                    </>
+                    <div className="flex items-center gap-1 text-xs text-emerald-500 font-medium">
+                      <CheckCheck size={12} />
+                      <span>Read</span>
+                    </div>
                   )}
                 </div>
 
-                <div className="rounded-xl p-4 border"
+                {/* Message card */}
+                <div className="rounded-xl p-5 border"
                   style={{ backgroundColor: cardBg, borderColor: cardBorder }}>
-                  <p className="text-sm leading-relaxed" style={{ color: textPrimary }}>
+                  <p className="text-sm leading-7" style={{ color: textPrimary }}>
                     {selected.message}
                   </p>
                 </div>
+
+                {/* Contextual note for cancelled */}
+                {selected.alert_type === 'rescue_cancelled' && (
+                  <div className="flex items-start gap-3 rounded-xl p-4 border border-red-200 bg-red-50">
+                    <XCircle size={16} className="text-red-400 flex-shrink-0 mt-0.5" />
+                    <p className="text-xs text-red-600 leading-relaxed">
+                      If you still need assistance, please submit a new rescue request or contact MDRRMO directly at <span className="font-semibold">(044) 940-0000</span>.
+                    </p>
+                  </div>
+                )}
               </div>
             </motion.div>
           ) : (

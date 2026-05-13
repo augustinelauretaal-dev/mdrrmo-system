@@ -12,7 +12,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->enum('alert_type', [
-                'rescue_assigned', 'announcement', 'evacuation_order',
+                'rescue_assigned', 'rescue_cancelled', 'announcement', 'evacuation_order',
                 'weather_warning', 'team_update'
             ]);
             $table->string('title');

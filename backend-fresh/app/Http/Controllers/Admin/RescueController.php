@@ -105,21 +105,25 @@ class RescueController extends Controller
 
     public function cancel(int $id): JsonResponse
     {
-        $rescueRequest = RescueRequest::findOrFail($id);
+        $rescueRequest = RescueRequest::with('assignedTeam')->findOrFail($id);
+
+        if ($rescueRequest->assignedTeam) {
+            $rescueRequest->assignedTeam->update(['status' => 'available']);
+        }
 
         $rescueRequest->update(['status' => 'cancelled']);
 
         UserAlert::create([
             'user_id'    => $rescueRequest->user_id,
-            'alert_type' => 'rescue_assigned',
-            'title'      => '❌ Rescue Request Cancelled',
+            'alert_type' => 'rescue_cancelled',
+            'title'      => 'Rescue Request Cancelled',
             'message'    => 'Your rescue request has been cancelled by the admin.',
             'data'       => ['request_id' => $rescueRequest->id],
         ]);
 
         return response()->json([
-            'data' => $rescueRequest,
-            'message' => 'Rescue request cancelled',
+            'data'    => $rescueRequest,
+            'message' => 'Rescue request cancelled and team freed',
         ]);
     }
 }

@@ -101,6 +101,20 @@ export default function AdminMapPage() {
   const openGoogleMaps = (req: RescueRequest) =>
     window.open(`https://www.google.com/maps/dir/${ADMIN_LAT},${ADMIN_LNG}/${req.latitude},${req.longitude}`, '_blank');
 
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (viewRequest)    { setViewRequest(null); return; }
+        if (assignRequest)  { setAssignRequest(null); setAssignTeamId(''); return; }
+      }
+      if (e.key === 'Enter' && !assigning) {
+        if (assignRequest && assignTeamId) { handleAssign(); return; }
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [assignRequest, assignTeamId, viewRequest, assigning]);
+
   const pending = allRequests.filter((r) => r.status !== 'completed' && r.status !== 'cancelled');
   const pendingCount = pending.length;
   const activeCount = allRequests.filter((r) => r.status === 'responding' || r.status === 'in_progress').length;
@@ -245,9 +259,11 @@ export default function AdminMapPage() {
       {/* Assign Modal */}
       <AnimatePresence>
         {assignRequest && (
-          <div className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+            onClick={() => { setAssignRequest(null); setAssignTeamId(''); }}>
             <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 50 }}
-              className="bg-white rounded-t-3xl sm:rounded-2xl p-6 w-full sm:max-w-sm shadow-2xl">
+              className="bg-white rounded-t-3xl sm:rounded-2xl p-6 w-full sm:max-w-sm shadow-2xl"
+              onClick={(e) => e.stopPropagation()}>
               <h3 className="text-lg font-bold text-slate-900 mb-1">Assign Rescue Team</h3>
               <p className="text-sm text-slate-500 mb-4">
                 #{assignRequest.id} — <span className="capitalize">{assignRequest.emergency_type.replace(/_/g, ' ')}</span> · {assignRequest.user?.barangay}
@@ -277,9 +293,11 @@ export default function AdminMapPage() {
       {/* View Modal */}
       <AnimatePresence>
         {viewRequest && (
-          <div className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+          <div className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4"
+            onClick={() => setViewRequest(null)}>
             <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 50 }}
-              className="bg-white rounded-t-3xl sm:rounded-2xl w-full sm:max-w-md shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+              className="bg-white rounded-t-3xl sm:rounded-2xl w-full sm:max-w-md shadow-2xl overflow-hidden max-h-[90vh] flex flex-col"
+              onClick={(e) => e.stopPropagation()}>
               <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-slate-50 flex-shrink-0">
                 <h3 className="font-bold text-slate-900">Request Details</h3>
                 <button onClick={() => setViewRequest(null)} className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">

@@ -14,7 +14,7 @@ export interface Announcement {
 export interface UserAlert {
   id: number;
   user_id: number;
-  alert_type: 'rescue_assigned' | 'announcement' | 'evacuation_order' | 'weather_warning' | 'team_update';
+  alert_type: 'rescue_assigned' | 'rescue_cancelled' | 'announcement' | 'evacuation_order' | 'weather_warning' | 'team_update';
   title: string;
   message: string;
   data: Record<string, unknown> | null;

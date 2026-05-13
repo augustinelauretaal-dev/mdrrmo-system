@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Users2, Phone, Plus, Pencil, Trash2, X, Save, Loader2, UserPlus, UserMinus, Crown } from 'lucide-react';
+import { Users2, Phone, Plus, Pencil, Trash2, X, Save, Loader2, UserPlus, UserMinus, Crown, LayoutGrid, List } from 'lucide-react';
 import { api } from '@/lib/axios-instance';
 import { RescueTeam } from '@/types/rescue.types';
 import { User } from '@/types/user.types';
@@ -41,9 +41,11 @@ type FormData = typeof EMPTY_FORM;
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
+      onClick={onClose}>
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
-        className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden">
+        className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden"
+        onClick={(e) => e.stopPropagation()}>
         <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50">
           <h3 className="font-bold text-slate-900">{title}</h3>
           <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
@@ -100,6 +102,7 @@ export default function TeamsPage() {
   const [availableUsers, setAvailableUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
 
   const [showCreate, setShowCreate] = useState(false);
   const [createForm, setCreateForm] = useState<FormData>(EMPTY_FORM);
@@ -228,6 +231,25 @@ export default function TeamsPage() {
     }
   };
 
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (showAddMember) { setShowAddMember(false); setSelectedUserId(''); setMemberRole('member'); return; }
+        if (deleteTeam)    { setDeleteTeam(null); return; }
+        if (editTeam)      { setEditTeam(null); return; }
+        if (showCreate)    { setShowCreate(false); return; }
+      }
+      if (e.key === 'Enter' && !saving) {
+        if (showAddMember && selectedUserId) { handleAddMember(); return; }
+        if (deleteTeam)                      { handleDelete(); return; }
+        if (editTeam)                        { handleEdit(); return; }
+        if (showCreate)                      { handleCreate(); return; }
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [showCreate, editTeam, deleteTeam, showAddMember, selectedUserId, saving, createForm, editForm]);
+
   const openEdit = (team: RescueTeam) => {
     setEditTeam(team);
     setEditForm({
@@ -256,7 +278,25 @@ export default function TeamsPage() {
           </button>
         </div>
 
-        <div className="flex-1 overflow-y-auto space-y-3 scrollbar-hide">
+        {/* View toggle */}
+        <div className="flex items-center gap-1 bg-slate-100 p-1 rounded-xl w-fit">
+          <button onClick={() => setViewMode('grid')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              viewMode === 'grid' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+            }`}>
+            <LayoutGrid size={14} /> Grid
+          </button>
+          <button onClick={() => setViewMode('list')}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+              viewMode === 'list' ? 'bg-white text-blue-600 shadow-sm' : 'text-slate-500 hover:text-slate-700'
+            }`}>
+            <List size={14} /> List
+          </button>
+        </div>
+
+        <div className={`flex-1 overflow-y-auto scrollbar-hide ${
+            viewMode === 'grid' ? 'grid grid-cols-2 gap-3 content-start' : 'space-y-3'
+          }`}>
           {loading ? (
             Array.from({ length: 4 }).map((_, i) => (
               <div key={i} className="h-32 bg-slate-100 rounded-2xl animate-pulse" />
@@ -278,52 +318,77 @@ export default function TeamsPage() {
               return (
                 <motion.div key={team.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
                   onClick={() => setSelectedTeam(team)}
-                  className={`bg-white rounded-2xl border shadow-sm p-4 cursor-pointer transition-all ${
+                  className={`bg-white rounded-2xl border shadow-sm cursor-pointer transition-all ${
                     isSelected ? 'border-blue-500 ring-2 ring-blue-100' : 'border-slate-100 hover:border-blue-200'
-                  }`}>
-                  <div className="flex items-start justify-between mb-3">
+                  } ${viewMode === 'list' ? 'p-3' : 'p-4'}`}>
+
+                  {viewMode === 'grid' ? (
+                    /* Grid card */
+                    <>
+                      <div className="flex items-start justify-between mb-3">
+                        <div className="flex items-center gap-3">
+                          <div className="w-12 h-12 rounded-xl flex items-center justify-center" style={{ backgroundColor: typeColor.bg }}>
+                            <Users2 size={22} style={{ color: typeColor.text }} />
+                          </div>
+                          <div>
+                            <p className="font-bold text-slate-900">{team.team_name}</p>
+                            <p className="text-xs text-slate-500 capitalize">{team.team_type.replace(/_/g, ' ')}</p>
+                          </div>
+                        </div>
+                        <select value={team.status} onChange={(e) => { e.stopPropagation(); updateStatus(team.id, e.target.value); }}
+                          className="px-2.5 py-1 rounded-full text-xs font-semibold border-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
+                          style={{ backgroundColor: statusColor.bg, color: statusColor.text }}>
+                          <option value="available">Available</option>
+                          <option value="on_duty">On Duty</option>
+                          <option value="offline">Offline</option>
+                        </select>
+                      </div>
+                      <div className="space-y-1.5 text-sm text-slate-600">
+                        <div className="flex items-center gap-2">
+                          <Users2 size={14} className="text-slate-400 flex-shrink-0" />
+                          <span className="truncate">{team.contact_person} — <strong>{team.member_count}</strong> members</span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <Phone size={14} className="text-slate-400 flex-shrink-0" />
+                          <span>{team.contact_number}</span>
+                        </div>
+                      </div>
+                      <div className="flex gap-2 mt-3" onClick={(e) => e.stopPropagation()}>
+                        <button onClick={() => openEdit(team)} className="flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors">
+                          <Pencil size={12} /> Edit
+                        </button>
+                        <button onClick={() => setDeleteTeam(team)} className="flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition-colors">
+                          <Trash2 size={12} /> Delete
+                        </button>
+                      </div>
+                    </>
+                  ) : (
+                    /* List row */
                     <div className="flex items-center gap-3">
-                      <div className="w-12 h-12 rounded-xl flex items-center justify-center"
-                        style={{ backgroundColor: typeColor.bg }}>
-                        <Users2 size={22} style={{ color: typeColor.text }} />
+                      <div className="w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0" style={{ backgroundColor: typeColor.bg }}>
+                        <Users2 size={16} style={{ color: typeColor.text }} />
                       </div>
-                      <div>
-                        <p className="font-bold text-slate-900">{team.team_name}</p>
-                        <p className="text-xs text-slate-500 capitalize">{team.team_type.replace(/_/g, ' ')}</p>
+                      <div className="flex-1 min-w-0">
+                        <p className="font-bold text-slate-900 truncate">{team.team_name}</p>
+                        <p className="text-xs text-slate-500 capitalize">{team.team_type.replace(/_/g, ' ')} · {team.member_count} members</p>
                       </div>
-                    </div>
-                    <div className="flex items-center gap-2">
                       <select value={team.status} onChange={(e) => { e.stopPropagation(); updateStatus(team.id, e.target.value); }}
-                        className="px-2.5 py-1 rounded-full text-xs font-semibold border-0 cursor-pointer focus:outline-none focus:ring-2 focus:ring-blue-500"
+                        className="px-2 py-1 rounded-full text-xs font-semibold border-0 cursor-pointer focus:outline-none flex-shrink-0"
                         style={{ backgroundColor: statusColor.bg, color: statusColor.text }}>
                         <option value="available">Available</option>
                         <option value="on_duty">On Duty</option>
                         <option value="offline">Offline</option>
                       </select>
+                      <div className="flex gap-1 flex-shrink-0" onClick={(e) => e.stopPropagation()}>
+                        <button onClick={() => openEdit(team)} className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                          <Pencil size={14} />
+                        </button>
+                        <button onClick={() => setDeleteTeam(team)} className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                          <Trash2 size={14} />
+                        </button>
+                      </div>
                     </div>
-                  </div>
-
-                  <div className="space-y-1.5 text-sm text-slate-600">
-                    <div className="flex items-center gap-2">
-                      <Users2 size={14} className="text-slate-400 flex-shrink-0" />
-                      <span>{team.contact_person} — <strong>{team.member_count}</strong> members</span>
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <Phone size={14} className="text-slate-400 flex-shrink-0" />
-                      <span>{team.contact_number}</span>
-                    </div>
-                  </div>
-
-                  <div className="flex gap-2 mt-3" onClick={(e) => e.stopPropagation()}>
-                    <button onClick={() => openEdit(team)}
-                      className="flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-blue-600 bg-blue-50 rounded-lg hover:bg-blue-100 transition-colors">
-                      <Pencil size={12} /> Edit
-                    </button>
-                    <button onClick={() => setDeleteTeam(team)}
-                      className="flex items-center gap-1 px-3 py-1.5 text-xs font-semibold text-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition-colors">
-                      <Trash2 size={12} /> Delete
-                    </button>
-                  </div>
+                  )}
                 </motion.div>
               );
             })
@@ -465,18 +530,18 @@ export default function TeamsPage() {
           <Modal title="Add Team Member" onClose={() => { setShowAddMember(false); setSelectedUserId(''); setMemberRole('member'); }}>
             <div className="p-6 space-y-4">
               <div>
-                <label className="block text-xs font-semibold text-slate-600 mb-1.5">Select Staff / Admin</label>
+                <label className="block text-xs font-semibold text-slate-600 mb-1.5">Select User</label>
                 <select value={selectedUserId} onChange={(e) => setSelectedUserId(e.target.value)}
                   className="w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                   <option value="">Choose a member...</option>
                   {availableUsers.map((u) => (
                     <option key={u.id} value={u.id}>
-                      {u.full_name} ({u.barangay}) — {u.role === 'staff' ? 'Staff' : 'Admin'}
+                      {u.full_name}{u.barangay ? ` (${u.barangay})` : ''}
                     </option>
                   ))}
                 </select>
                 {availableUsers.length === 0 && (
-                  <p className="text-xs text-slate-400 mt-1">No available staff or admin (all are already assigned to teams)</p>
+                  <p className="text-xs text-slate-400 mt-1">No available users (all are already assigned to teams)</p>
                 )}
               </div>
               <div>

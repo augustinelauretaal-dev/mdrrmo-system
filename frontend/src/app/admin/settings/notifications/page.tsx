@@ -3,6 +3,7 @@
 import { Bell } from 'lucide-react';
 import { useSettingsStore } from '@/store/settingsStore';
 import { cn } from '@/lib/utils';
+import { showSettingsToast } from '@/lib/settingsToast';
 
 const notifItems = [
   { key: 'soundAlerts', label: 'Sound Alerts', desc: 'Play a sound when new rescue requests arrive' },
@@ -31,7 +32,7 @@ export default function AdminNotificationsSettings() {
                   <p className="text-sm font-semibold text-slate-800">{label}</p>
                   <p className="text-xs text-slate-500">{desc}</p>
                 </div>
-                <button onClick={() => setter(!value)}
+                <button onClick={() => { setter(!value); showSettingsToast(label, !value ? 'Enabled' : 'Disabled'); }}
                   className={cn('relative w-11 h-6 rounded-full transition-colors', value ? 'bg-blue-600' : 'bg-slate-200')}>
                   <span className={cn('absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform', value && 'translate-x-5')} />
                 </button>

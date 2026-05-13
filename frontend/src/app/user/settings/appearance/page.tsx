@@ -3,7 +3,7 @@
 import { Monitor, Sun, Moon, Clock, Laptop } from 'lucide-react';
 import { useSettingsStore } from '@/store/settingsStore';
 import { cn } from '@/lib/utils';
-import toast from 'react-hot-toast';
+import { showSettingsToast } from '@/lib/settingsToast';
 
 export default function UserAppearanceSettings() {
   const { theme, compactMode, militaryTime, setTheme, setCompactMode, setMilitaryTime } = useSettingsStore();
@@ -28,7 +28,7 @@ export default function UserAppearanceSettings() {
               { label: 'Dark',   icon: Moon,   value: 'dark'   as const, desc: 'Always dark' },
             ]).map((t) => (
               <button key={t.value}
-                onClick={() => { setTheme(t.value); toast.success(`Theme: ${t.label}`); }}
+                onClick={() => { setTheme(t.value); showSettingsToast(`Theme: ${t.label}`, t.desc); }}
                 className={cn(
                   'flex flex-col items-start px-4 py-3 rounded-xl border-2 text-sm font-semibold transition-all',
                   theme === t.value
@@ -50,7 +50,7 @@ export default function UserAppearanceSettings() {
               <p className="text-xs text-slate-500">Reduce spacing for a denser layout</p>
             </div>
             <button
-              onClick={() => { setCompactMode(!compactMode); toast.success(`Compact mode ${!compactMode ? 'on' : 'off'}`); }}
+              onClick={() => { setCompactMode(!compactMode); showSettingsToast('Compact Mode', !compactMode ? 'Enabled — layout is now denser' : 'Disabled — layout restored'); }}
               className={cn('relative w-11 h-6 rounded-full transition-colors', compactMode ? 'bg-blue-600' : 'bg-slate-200')}>
               <span className={cn('absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform', compactMode && 'translate-x-5')} />
             </button>
@@ -65,7 +65,7 @@ export default function UserAppearanceSettings() {
           <div className="flex gap-3">
             {([{ label: '12-Hour', value: false, example: '9:41 PM' }, { label: '24-Hour', value: true, example: '21:41' }] as const).map((c) => (
               <button key={c.label}
-                onClick={() => { setMilitaryTime(c.value); toast.success(`Clock: ${c.label}`); }}
+                onClick={() => { setMilitaryTime(c.value); showSettingsToast(`Clock: ${c.label}`, c.example); }}
                 className={cn(
                   'flex flex-col items-start px-5 py-3 rounded-xl border-2 text-sm font-semibold transition-all',
                   militaryTime === c.value

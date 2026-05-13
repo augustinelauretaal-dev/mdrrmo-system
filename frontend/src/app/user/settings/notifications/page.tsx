@@ -3,7 +3,7 @@
 import { Bell, Volume2, VolumeX } from 'lucide-react';
 import { useSettingsStore } from '@/store/settingsStore';
 import { cn } from '@/lib/utils';
-import toast from 'react-hot-toast';
+import { showSettingsToast } from '@/lib/settingsToast';
 
 export default function UserNotificationsSettings() {
   const { soundAlerts, setSoundAlerts, autoRefresh, setAutoRefresh } = useSettingsStore();
@@ -13,14 +13,14 @@ export default function UserNotificationsSettings() {
       label: 'Alert Sounds',
       desc: 'Play sound on new notifications and updates',
       value: soundAlerts,
-      onChange: (v: boolean) => { setSoundAlerts(v); toast.success(`Sounds ${v ? 'on' : 'off'}`); },
+      onChange: (v: boolean) => { setSoundAlerts(v); showSettingsToast('Alert Sounds', v ? 'Enabled — you will hear sounds on alerts' : 'Disabled — silent mode on'); },
       icon: soundAlerts ? Volume2 : VolumeX,
     },
     {
       label: 'Auto Refresh',
       desc: 'Automatically refresh your request status',
       value: autoRefresh,
-      onChange: (v: boolean) => { setAutoRefresh(v); toast.success(`Auto refresh ${v ? 'on' : 'off'}`); },
+      onChange: (v: boolean) => { setAutoRefresh(v); showSettingsToast('Auto Refresh', v ? 'Enabled — status updates automatically' : 'Disabled — manual refresh only'); },
       icon: Bell,
     },
   ];

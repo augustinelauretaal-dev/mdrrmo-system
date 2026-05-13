@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, User, AlertCircle, Bell, Settings, LogOut, Shield, X } from 'lucide-react';
+import { LayoutDashboard, User, AlertCircle, Bell, Settings, LogOut, X, Map } from 'lucide-react';
 import { useAuthStore } from '@/features/auth/store/authStore';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useAppStore } from '@/store/appStore';
@@ -12,6 +12,7 @@ const navItems = [
   { href: '/user',               icon: LayoutDashboard, label: 'Dashboard',      exact: true },
   { href: '/user/profile',       icon: User,            label: 'My Profile' },
   { href: '/user/requests',      icon: AlertCircle,     label: 'My Requests' },
+  { href: '/user/map',           icon: Map,             label: 'Evacuation Map' },
   { href: '/user/notifications', icon: Bell,            label: 'Notifications' },
   { href: '/user/settings',      icon: Settings,        label: 'Settings' },
 ];

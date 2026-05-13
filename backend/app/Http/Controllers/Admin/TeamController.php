@@ -75,10 +75,9 @@ class TeamController extends Controller
     public function availableUsers(): JsonResponse
     {
         $assignedUserIds = \App\Models\TeamMember::pluck('user_id');
-        $users = User::where('role', 'user')
-            ->where('is_active', true)
+        $users = User::where('is_active', true)
             ->whereNotIn('id', $assignedUserIds)
-            ->get(['id', 'full_name', 'barangay', 'phone_number']);
+            ->get(['id', 'full_name', 'barangay', 'phone_number', 'role']);
 
         return response()->json(['data' => $users]);
     }
