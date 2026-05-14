@@ -89,15 +89,20 @@ export default function AdminDashboardPage() {
         <p className="text-sm mt-1" style={{ color: textMuted }}>Real-time monitoring — Santo Domingo, Nueva Ecija</p>
       </div>
 
+      {/* Row 1 — 4 main info cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <StatCard icon={Users} title="Total Citizens" value={stats?.total_citizens ?? 0} loading={loading} />
-        <StatCard icon={AlertCircle} title="Active Requests" value={stats?.active_rescue_requests ?? 0} variant="alert" loading={loading} />
-        <StatCard icon={Activity} title="Online Users" value={stats?.online_users ?? 0} variant="success" loading={loading} />
-        <StatCard icon={Building} title="Evacuation Centers" value={stats?.evacuation_centers ?? 0} loading={loading} />
-        <StatCard icon={Users2} title="Rescue Teams" value={stats?.rescue_teams ?? 0} loading={loading} />
-        <StatCard icon={Clock} title="Pending Requests" value={stats?.pending_requests ?? 0} variant="warning" loading={loading} />
-        <StatCard icon={CheckCircle} title="Completed Today" value={stats?.completed_today ?? 0} variant="success" loading={loading} />
-        <StatCard icon={TrendingUp} title="Available Teams" value={stats?.available_teams ?? 0} variant="success" loading={loading} />
+        <StatCard icon={Users}       title="Total Citizens"      value={stats?.total_citizens ?? 0}       color="blue"    href="/admin/citizens"           loading={loading} />
+        <StatCard icon={Users2}      title="Rescue Teams"        value={stats?.rescue_teams ?? 0}         color="violet"  href="/admin/teams"              loading={loading} />
+        <StatCard icon={Building}    title="Evacuation Centers"  value={stats?.evacuation_centers ?? 0}   color="cyan"    href="/admin/evacuation"         loading={loading} />
+        <StatCard icon={Activity}    title="Total Requests"      value={stats?.total_requests ?? 0}       color="emerald" href="/admin/rescue-requests"     loading={loading} />
+      </div>
+
+      {/* Row 2 — 4 operational cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <StatCard icon={AlertCircle} title="Active Requests"     value={stats?.active_rescue_requests ?? 0} color="red"   loading={loading} />
+        <StatCard icon={Clock}       title="Pending Requests"    value={stats?.pending_requests ?? 0}     color="amber"   loading={loading} />
+        <StatCard icon={CheckCircle} title="Completed Today"     value={stats?.completed_today ?? 0}      color="green"   loading={loading} />
+        <StatCard icon={TrendingUp}  title="Available Teams"     value={stats?.available_teams ?? 0}      color="sky"     loading={loading} />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">

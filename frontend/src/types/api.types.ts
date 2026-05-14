@@ -26,6 +26,7 @@ export interface ApiError {
 
 export interface DashboardStats {
   total_citizens: number;
+  total_requests: number;
   active_rescue_requests: number;
   online_users: number;
   evacuation_centers: number;

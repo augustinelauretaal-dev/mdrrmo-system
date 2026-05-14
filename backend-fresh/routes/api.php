@@ -36,6 +36,8 @@ Route::middleware('auth:sanctum')->group(function () {
     // User Profile
     Route::get('/user/profile', [ProfileController::class, 'show']);
     Route::put('/user/profile', [ProfileController::class, 'update']);
+    Route::post('/user/avatar', [ProfileController::class, 'uploadAvatar']);
+    Route::delete('/user/avatar', [ProfileController::class, 'deleteAvatar']);
 
     // Location Tracking
     Route::post('/tracking/location', [LocationController::class, 'update']);

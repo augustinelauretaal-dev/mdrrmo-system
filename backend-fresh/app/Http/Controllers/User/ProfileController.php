@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 
 class ProfileController extends Controller
 {
@@ -28,7 +29,6 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
-        // Handle password change
         if ($request->filled('password')) {
             if (!$request->filled('current_password')) {
                 return response()->json(['message' => 'Current password is required.'], 422);
@@ -40,15 +40,41 @@ class ProfileController extends Controller
         }
 
         $user->fill($request->only([
-            'full_name',
-            'phone_number',
-            'address',
-            'barangay',
-            'location_sharing_enabled',
+            'full_name', 'phone_number', 'address', 'barangay', 'location_sharing_enabled',
         ]));
 
         $user->save();
 
         return response()->json(['data' => $user, 'message' => 'Profile updated successfully']);
+    }
+
+    public function uploadAvatar(Request $request): JsonResponse
+    {
+        $request->validate([
+            'photo' => 'required|image|mimes:jpeg,png,jpg,webp|max:10240',
+        ]);
+
+        $user = $request->user();
+
+        if ($user->profile_photo) {
+            Storage::disk('public')->delete($user->profile_photo);
+        }
+
+        $path = $request->file('photo')->store('avatars', 'public');
+        $user->update(['profile_photo' => $path]);
+
+        return response()->json(['data' => $user, 'message' => 'Avatar updated']);
+    }
+
+    public function deleteAvatar(Request $request): JsonResponse
+    {
+        $user = $request->user();
+
+        if ($user->profile_photo) {
+            Storage::disk('public')->delete($user->profile_photo);
+            $user->update(['profile_photo' => null]);
+        }
+
+        return response()->json(['data' => $user, 'message' => 'Avatar removed']);
     }
 }

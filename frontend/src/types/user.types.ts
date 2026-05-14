@@ -8,6 +8,8 @@ export interface User {
   phone_number: string;
   address: string;
   barangay: string;
+  profile_photo: string | null;
+  profile_photo_url: string | null;
   latitude: number | null;
   longitude: number | null;
   is_active: boolean;

@@ -23,6 +23,10 @@ api.interceptors.request.use((config) => {
       }
     }
   }
+  // Let browser set Content-Type automatically for FormData (multipart)
+  if (config.data instanceof FormData) {
+    delete config.headers['Content-Type'];
+  }
   return config;
 });
 

@@ -17,6 +17,7 @@ class DashboardController extends Controller
         $stats = Cache::remember('dashboard_stats', 60, function () {
             return [
                 'total_citizens' => User::citizens()->count(),
+                'total_requests' => RescueRequest::count(),
                 'active_rescue_requests' => RescueRequest::active()->count(),
                 'online_users' => User::citizens()
                     ->where('last_location_update', '>=', now()->subMinutes(5))

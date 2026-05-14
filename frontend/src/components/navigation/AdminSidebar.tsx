@@ -85,7 +85,7 @@ export function AdminSidebar() {
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto scrollbar-hide">
+        <nav className="flex-1 p-3 space-y-0.5 overflow-y-auto scrollbar-thin">
 
           {/* Main nav items */}
           {navItems.map((item) => navLink(item.href, item.icon, item.label, item.exact))}
@@ -143,8 +143,11 @@ export function AdminSidebar() {
         {/* User + Logout */}
         <div className="p-3" style={{ borderTop: '1px solid #21262D' }}>
           <div className="flex items-center gap-3 px-3 mb-2">
-            <div className="w-8 h-8 bg-blue-600 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0 text-white">
-              {getInitials(user?.full_name || 'Admin')}
+            <div className="w-8 h-8 bg-blue-600 rounded-full overflow-hidden flex items-center justify-center text-xs font-bold flex-shrink-0 text-white">
+              {user?.profile_photo_url
+                ? <img src={user.profile_photo_url} alt="Avatar" className="w-full h-full object-cover" />
+                : getInitials(user?.full_name || 'Admin')
+              }
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold truncate" style={{ color: '#E6EDF3' }}>{user?.full_name}</p>

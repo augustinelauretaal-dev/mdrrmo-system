@@ -20,6 +20,7 @@ class User extends Authenticatable
         'phone_number',
         'address',
         'barangay',
+        'profile_photo',
         'latitude',
         'longitude',
         'is_active',
@@ -41,6 +42,15 @@ class User extends Authenticatable
         'latitude' => 'decimal:8',
         'longitude' => 'decimal:8',
     ];
+
+    protected $appends = ['profile_photo_url'];
+
+    public function getProfilePhotoUrlAttribute(): ?string
+    {
+        return $this->profile_photo
+            ? asset('storage/' . $this->profile_photo)
+            : null;
+    }
 
     public function rescueRequests(): HasMany
     {

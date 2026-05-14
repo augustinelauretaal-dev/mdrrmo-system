@@ -125,8 +125,11 @@ export function Navbar() {
                       ? 'border-slate-200 hover:border-blue-200 hover:bg-blue-50/50'
                       : 'border-white/20 hover:border-white/40 hover:bg-white/10'
                   )}>
-                  <div className="w-7 h-7 bg-blue-600 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-                    {getInitials(user?.full_name || 'U')}
+                  <div className="w-7 h-7 bg-blue-600 rounded-full overflow-hidden flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                    {user?.profile_photo_url
+                      ? <img src={user.profile_photo_url} alt="Avatar" className="w-full h-full object-cover" />
+                      : getInitials(user?.full_name || 'U')
+                    }
                   </div>
                   <span className={cn('text-sm font-semibold hidden lg:block', scrolled ? 'text-slate-700' : 'text-white/90')}>
                     {user?.full_name?.split(' ')[0]}
@@ -147,8 +150,11 @@ export function Navbar() {
                       {/* User info */}
                       <div className="px-4 py-3 border-b border-slate-50" style={{ background: 'linear-gradient(135deg, #EFF6FF, #F0F9FF)' }}>
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 bg-blue-600 rounded-full flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
-                            {getInitials(user?.full_name || 'U')}
+                          <div className="w-9 h-9 bg-blue-600 rounded-full overflow-hidden flex items-center justify-center text-white text-xs font-bold flex-shrink-0">
+                            {user?.profile_photo_url
+                              ? <img src={user.profile_photo_url} alt="Avatar" className="w-full h-full object-cover" />
+                              : getInitials(user?.full_name || 'U')
+                            }
                           </div>
                           <div className="min-w-0">
                             <p className="text-sm font-bold text-slate-900 truncate">{user?.full_name}</p>
@@ -234,8 +240,11 @@ export function Navbar() {
               {hydrated && isAuthenticated ? (
                 <>
                   <div className="flex items-center gap-3 px-4 py-3 bg-slate-50 rounded-xl">
-                    <div className="w-9 h-9 bg-blue-600 rounded-full flex items-center justify-center text-white text-xs font-bold">
-                      {getInitials(user?.full_name || 'U')}
+                    <div className="w-9 h-9 bg-blue-600 rounded-full overflow-hidden flex items-center justify-center text-white text-xs font-bold">
+                      {user?.profile_photo_url
+                        ? <img src={user.profile_photo_url} alt="Avatar" className="w-full h-full object-cover" />
+                        : getInitials(user?.full_name || 'U')
+                      }
                     </div>
                     <div>
                       <p className="text-sm font-bold text-slate-900">{user?.full_name}</p>
