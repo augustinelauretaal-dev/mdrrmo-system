@@ -4,6 +4,7 @@ import { FeaturesSection } from '@/components/landing/FeaturesSection';
 import { StatsSection } from '@/components/landing/StatsSection';
 import { HotlineSection } from '@/components/landing/HotlineSection';
 import { AboutSection } from '@/components/landing/AboutSection';
+import { HighlightsSection } from '@/components/landing/HighlightsSection';
 import { LocationSection } from '@/components/landing/LocationSection';
 import { Footer } from '@/components/common/Footer';
 
@@ -14,9 +15,10 @@ export default function HomePage() {
       <HeroSection />
       <FeaturesSection />
       <StatsSection />
-      <HotlineSection />
       <AboutSection />
+      <HighlightsSection />
       <LocationSection />
+      <HotlineSection />
       <Footer />
     </main>
   );

@@ -47,12 +47,32 @@ export const RESCUE_STATUS_LABELS: Record<string, string> = {
 };
 
 export const RESCUE_STATUS_COLORS: Record<string, string> = {
-  pending: 'bg-yellow-100 text-yellow-800',
-  responding: 'bg-blue-100 text-blue-800',
-  in_progress: 'bg-orange-100 text-orange-800',
-  completed: 'bg-green-100 text-green-800',
-  cancelled: 'bg-gray-100 text-gray-800',
+  pending:     'bg-yellow-500/20 text-yellow-400 border border-yellow-500/30',
+  responding:  'bg-blue-500/20 text-blue-400 border border-blue-500/30',
+  in_progress: 'bg-orange-500/20 text-orange-400 border border-orange-500/30',
+  completed:   'bg-green-500/20 text-green-400 border border-green-500/30',
+  cancelled:   'bg-slate-500/20 text-slate-400 border border-slate-500/30',
 };
+
+// Inline style version — use this for dark mode safe badges
+export const RESCUE_STATUS_STYLES: Record<string, React.CSSProperties> = {
+  pending:     { backgroundColor: '#FFFBEB', color: '#92400E', border: '1px solid #FDE68A',  fontWeight: 600 },
+  responding:  { backgroundColor: '#EFF6FF', color: '#1D4ED8', border: '1px solid #BFDBFE', fontWeight: 600 },
+  in_progress: { backgroundColor: '#FFF7ED', color: '#9A3412', border: '1px solid #FED7AA', fontWeight: 600 },
+  completed:   { backgroundColor: '#ECFDF5', color: '#065F46', border: '1px solid #A7F3D0', fontWeight: 600 },
+  cancelled:   { backgroundColor: '#F8FAFC', color: '#475569', border: '1px solid #E2E8F0', fontWeight: 600 },
+};
+
+export const RESCUE_STATUS_STYLES_DARK: Record<string, React.CSSProperties> = {
+  pending:     { backgroundColor: '#1C1500', color: '#FBBF24', border: '1px solid #2A1F00',  fontWeight: 600 },
+  responding:  { backgroundColor: '#0F2040', color: '#60A5FA', border: '1px solid #1E2D45',  fontWeight: 600 },
+  in_progress: { backgroundColor: '#1C0E00', color: '#FB923C', border: '1px solid #2A1500',  fontWeight: 600 },
+  completed:   { backgroundColor: '#071A10', color: '#34D399', border: '1px solid #0D2E1A',  fontWeight: 600 },
+  cancelled:   { backgroundColor: '#111827', color: '#64748B', border: '1px solid #1E2D45',  fontWeight: 600 },
+};
+
+export const getStatusStyle = (status: string, darkMode: boolean): React.CSSProperties =>
+  darkMode ? (RESCUE_STATUS_STYLES_DARK[status] ?? {}) : (RESCUE_STATUS_STYLES[status] ?? {});
 
 export const HOTLINES = [
   { name: 'MDRRMO Emergency Hotline', number: '(044) 940-0000', type: 'primary' },

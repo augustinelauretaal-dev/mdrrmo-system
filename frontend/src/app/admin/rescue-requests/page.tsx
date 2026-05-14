@@ -5,10 +5,11 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { AlertCircle, Users2, CheckCircle, User, Navigation, X, XCircle, Search, Filter, RefreshCw } from 'lucide-react';
 import { rescueService } from '@/features/rescue/services/rescueService';
 import { RescueRequest, RescueTeam } from '@/types/rescue.types';
-import { RESCUE_STATUS_COLORS, RESCUE_STATUS_LABELS, EMERGENCY_TYPES, BARANGAYS } from '@/lib/constants';
+import { RESCUE_STATUS_COLORS, RESCUE_STATUS_STYLES, RESCUE_STATUS_LABELS, EMERGENCY_TYPES, BARANGAYS, getStatusStyle } from '@/lib/constants';
 import { formatRelative, formatDateTime } from '@/lib/formatters';
 import { api } from '@/lib/axios-instance';
 import { MAP_CENTER } from '@/lib/constants';
+import { useSettingsStore } from '@/store/settingsStore';
 import toast from 'react-hot-toast';
 
 const ADMIN_LAT = MAP_CENTER[0];
@@ -99,6 +100,16 @@ export default function RescueRequestsPage() {
   const openGoogleMaps = (req: RescueRequest) =>
     window.open(`https://www.google.com/maps/dir/${ADMIN_LAT},${ADMIN_LNG}/${req.latitude},${req.longitude}`, '_blank');
 
+  const { darkMode } = useSettingsStore();
+  const cardBg       = darkMode ? '#111827' : '#FFFFFF';
+  const cardBorder   = darkMode ? '#1E2D45' : '#F1F5F9';
+  const surfaceBg    = darkMode ? '#0A0F1E' : '#F8FAFC';
+  const textPrimary  = darkMode ? '#F1F5F9' : '#0F172A';
+  const textMuted    = darkMode ? '#64748B' : '#64748B';
+  const inputStyle   = { backgroundColor: darkMode ? '#0D1424' : '#FFFFFF', borderColor: darkMode ? '#1E2D45' : '#E2E8F0', color: darkMode ? '#E2E8F0' : '#0F172A' };
+  const btnSecondary = { backgroundColor: darkMode ? '#1A2235' : '#F1F5F9', color: darkMode ? '#CBD5E1' : '#374151', border: `1px solid ${darkMode ? '#1E2D45' : '#E2E8F0'}` };
+  const skeletonBg   = darkMode ? '#1A2235' : '#F1F5F9';
+
   const filtered = useMemo(() => {
     return allRequests.filter((r) => {
       if (statusFilter && r.status !== statusFilter) return false;
@@ -126,13 +137,14 @@ export default function RescueRequestsPage() {
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900">Rescue Requests</h1>
-          <p className="text-slate-500 text-xs sm:text-sm mt-0.5">
+          <h1 className="text-xl sm:text-2xl font-black" style={{ color: textPrimary }}>Rescue Requests</h1>
+          <p className="text-xs sm:text-sm mt-0.5" style={{ color: textMuted }}>
             {allRequests.length} total · {countFor('pending')} pending · {countFor('responding') + countFor('in_progress')} active
           </p>
         </div>
         <button onClick={handleRefresh} disabled={refreshing}
-          className="flex items-center gap-2 px-3 py-2 bg-white border border-slate-200 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-50 transition-colors">
+          className="flex items-center gap-2 px-3 py-2 rounded-xl text-sm font-medium transition-colors border"
+          style={{ backgroundColor: cardBg, borderColor: cardBorder, color: textMuted }}>
           <RefreshCw size={14} className={refreshing ? 'animate-spin' : ''} />
           Refresh
         </button>
@@ -145,10 +157,12 @@ export default function RescueRequestsPage() {
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap flex-shrink-0 transition-colors border ${
               statusFilter === s.value
                 ? 'bg-blue-600 text-white border-blue-600'
-                : 'bg-white text-slate-600 border-slate-200 hover:border-blue-300 hover:text-blue-600'
-            }`}>
+                : ''
+            }`}
+            style={statusFilter !== s.value ? { backgroundColor: cardBg, color: textMuted, borderColor: cardBorder } : {}}>
             {s.label}
-            <span className={`rounded-full px-1.5 py-0.5 leading-none ${statusFilter === s.value ? 'bg-white/20 text-white' : 'bg-slate-100 text-slate-500'}`}>
+            <span className={`rounded-full px-1.5 py-0.5 leading-none ${statusFilter === s.value ? 'bg-white/20 text-white' : ''}`}
+              style={statusFilter !== s.value ? { backgroundColor: darkMode ? '#21262D' : '#F1F5F9', color: textMuted } : {}}>
               {countFor(s.value)}
             </span>
           </button>
@@ -158,20 +172,23 @@ export default function RescueRequestsPage() {
       {/* Search + filters */}
       <div className="flex flex-col sm:flex-row gap-2">
         <div className="relative flex-1">
-          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: textMuted }} />
           <input
             value={search} onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by name, barangay, type, ID..."
-            className="w-full pl-9 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+            className="w-full pl-9 pr-4 py-2.5 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            style={inputStyle}
           />
         </div>
         <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)}
-          className="px-3 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-slate-600">
+          className="px-3 py-2.5 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          style={inputStyle}>
           <option value="">All Types</option>
           {EMERGENCY_TYPES.map((t) => <option key={t.value} value={t.value}>{t.label}</option>)}
         </select>
         <select value={barangayFilter} onChange={(e) => setBarangayFilter(e.target.value)}
-          className="px-3 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white text-slate-600">
+          className="px-3 py-2.5 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+          style={inputStyle}>
           <option value="">All Barangays</option>
           {BARANGAYS.map((b) => <option key={b} value={b}>{b}</option>)}
         </select>
@@ -185,147 +202,161 @@ export default function RescueRequestsPage() {
 
       {/* Results count */}
       {hasFilters && (
-        <p className="text-xs text-slate-500 flex items-center gap-1">
+        <p className="text-xs flex items-center gap-1" style={{ color: textMuted }}>
           <Filter size={11} /> Showing {filtered.length} of {allRequests.length} requests
         </p>
       )}
 
       {/* Table */}
-      <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+      <div className="rounded-2xl border shadow-sm overflow-hidden" style={{ backgroundColor: cardBg, borderColor: cardBorder }}>
         {loading ? (
           <div className="p-4 space-y-3">
             {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="h-16 bg-slate-100 rounded-xl animate-pulse" />
+              <div key={i} className="h-16 rounded-xl animate-pulse" style={{ backgroundColor: skeletonBg }} />
             ))}
           </div>
         ) : filtered.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 text-center px-4">
-            <CheckCircle size={40} className="text-slate-200 mb-3" />
-            <p className="text-slate-500 font-medium">No requests found</p>
-            <p className="text-slate-400 text-sm mt-1">Try adjusting your filters</p>
+            <CheckCircle size={40} className="mb-3" style={{ color: cardBorder }} />
+            <p className="font-medium" style={{ color: textMuted }}>No requests found</p>
+            <p className="text-sm mt-1" style={{ color: textMuted }}>Try adjusting your filters</p>
           </div>
         ) : (
           <>
-            {/* Desktop table header */}
-            <div className="hidden md:grid grid-cols-[2fr_1.5fr_1fr_1fr_1fr_auto] gap-4 px-4 py-3 border-b border-slate-100 bg-slate-50 text-xs font-semibold text-slate-500 uppercase tracking-wide">
-              <span>Citizen / Type</span>
-              <span>Barangay</span>
-              <span>Victims</span>
-              <span>Status</span>
-              <span>Reported</span>
-              <span>Actions</span>
-            </div>
-
-            <div className="divide-y divide-slate-50">
-              {filtered.map((req) => (
-                <motion.div key={req.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-                  className="px-4 py-3 hover:bg-slate-50 transition-colors">
-
-                  {/* Desktop row */}
-                  <div className="hidden md:grid grid-cols-[2fr_1.5fr_1fr_1fr_1fr_auto] gap-4 items-center">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                        req.status === 'pending' ? 'bg-red-100' : req.status === 'completed' ? 'bg-green-100' : req.status === 'cancelled' ? 'bg-slate-100' : 'bg-blue-100'
-                      }`}>
-                        <AlertCircle size={14} className={
-                          req.status === 'pending' ? 'text-red-600' : req.status === 'completed' ? 'text-green-600' : req.status === 'cancelled' ? 'text-slate-400' : 'text-blue-600'
-                        } />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold text-slate-900 truncate">{req.user?.full_name ?? '—'}</p>
-                        <p className="text-xs text-slate-500 capitalize truncate">{req.emergency_type.replace(/_/g, ' ')} · #{req.id}</p>
-                      </div>
-                    </div>
-                    <span className="text-sm text-slate-600 truncate">{req.user?.barangay ?? '—'}</span>
-                    <span className="text-sm text-slate-600">{req.victim_count}</span>
-                    <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold w-fit ${RESCUE_STATUS_COLORS[req.status]}`}>
-                      {RESCUE_STATUS_LABELS[req.status]}
-                    </span>
-                    <span className="text-xs text-slate-400">{formatRelative(req.created_at)}</span>
-                    <div className="flex gap-1.5 flex-shrink-0">
-                      {req.status === 'pending' && (
-                        <button onClick={() => { setAssignRequest(req); setAssignTeamId(''); }}
-                          className="flex items-center gap-1 px-2 py-1 bg-blue-600 text-white rounded-lg text-xs font-semibold hover:bg-blue-700 transition-colors">
-                          <Users2 size={11} /> Assign
-                        </button>
-                      )}
-                      {(req.status === 'responding' || req.status === 'in_progress') && (
-                        <button onClick={() => handleComplete(req.id)}
-                          className="flex items-center gap-1 px-2 py-1 bg-green-600 text-white rounded-lg text-xs font-semibold hover:bg-green-700 transition-colors">
-                          <CheckCircle size={11} /> Complete
-                        </button>
-                      )}
-                      {req.status !== 'completed' && req.status !== 'cancelled' && (
-                        <button onClick={() => handleCancel(req.id)}
-                          className="flex items-center gap-1 px-2 py-1 bg-red-50 text-red-600 rounded-lg text-xs font-semibold hover:bg-red-100 transition-colors">
-                          <XCircle size={11} /> Cancel
-                        </button>
-                      )}
-                      <button onClick={() => setViewRequest(req)}
-                        className="flex items-center gap-1 px-2 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold hover:bg-slate-200 transition-colors">
-                        <User size={11} /> View
-                      </button>
-                      <button onClick={() => openGoogleMaps(req)}
-                        className="flex items-center gap-1 px-2 py-1 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700 transition-colors">
-                        <Navigation size={11} /> Nav
-                      </button>
-                    </div>
-                  </div>
-
-                  {/* Mobile card */}
-                  <div className="md:hidden">
-                    <div className="flex items-start justify-between gap-2 mb-1.5">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <div className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 ${
-                          req.status === 'pending' ? 'bg-red-100' : req.status === 'completed' ? 'bg-green-100' : 'bg-blue-100'
+            {/* Desktop table */}
+            <table className="hidden md:table w-full">
+              <thead>
+                <tr style={{ backgroundColor: surfaceBg, borderBottom: `1px solid ${cardBorder}` }}>
+                  <th className="text-left text-xs font-semibold uppercase tracking-wide px-4 py-3 w-[28%]" style={{ color: textMuted }}>Citizen / Type</th>
+                  <th className="text-left text-xs font-semibold uppercase tracking-wide px-4 py-3 w-[16%]" style={{ color: textMuted }}>Barangay</th>
+                  <th className="text-left text-xs font-semibold uppercase tracking-wide px-4 py-3 w-[8%]" style={{ color: textMuted }}>Victims</th>
+                  <th className="text-left text-xs font-semibold uppercase tracking-wide px-4 py-3 w-[12%]" style={{ color: textMuted }}>Status</th>
+                  <th className="text-left text-xs font-semibold uppercase tracking-wide px-4 py-3 w-[14%]" style={{ color: textMuted }}>Reported</th>
+                  <th className="text-left text-xs font-semibold uppercase tracking-wide px-4 py-3" style={{ color: textMuted }}>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.map((req) => (
+                  <motion.tr key={req.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                    style={{ borderBottom: `1px solid ${darkMode ? '#1E2D45' : '#F8FAFC'}` }}>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className={`w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                          req.status === 'pending' ? 'bg-red-100' : req.status === 'completed' ? 'bg-green-100' : req.status === 'cancelled' ? 'bg-slate-100' : 'bg-blue-100'
                         }`}>
-                          <AlertCircle size={13} className={req.status === 'pending' ? 'text-red-600' : req.status === 'completed' ? 'text-green-600' : 'text-blue-600'} />
+                          <AlertCircle size={14} className={
+                            req.status === 'pending' ? 'text-red-600' : req.status === 'completed' ? 'text-green-600' : req.status === 'cancelled' ? 'text-slate-400' : 'text-blue-600'
+                          } />
                         </div>
                         <div className="min-w-0">
-                          <p className="text-sm font-bold text-slate-900 capitalize leading-tight truncate">
-                            {req.emergency_type.replace(/_/g, ' ')}
-                          </p>
-                          <p className="text-xs text-slate-500 truncate">{req.user?.full_name} · {req.user?.barangay}</p>
+                          <p className="text-sm font-semibold truncate" style={{ color: textPrimary }}>{req.user?.full_name ?? '—'}</p>
+                          <p className="text-xs capitalize truncate" style={{ color: textMuted }}>{req.emergency_type.replace(/_/g, ' ')} · #{req.id}</p>
                         </div>
                       </div>
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-semibold flex-shrink-0 ${RESCUE_STATUS_COLORS[req.status]}`}>
+                    </td>
+                    <td className="px-4 py-3 text-sm" style={{ color: textMuted }}>{req.user?.barangay ?? '—'}</td>
+                    <td className="px-4 py-3 text-sm" style={{ color: textMuted }}>{req.victim_count}</td>
+                    <td className="px-4 py-3">
+                      <span className="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold whitespace-nowrap"
+                        style={getStatusStyle(req.status, darkMode)}>
                         {RESCUE_STATUS_LABELS[req.status]}
                       </span>
+                    </td>
+                    <td className="px-4 py-3 text-xs whitespace-nowrap" style={{ color: textMuted }}>{formatRelative(req.created_at)}</td>
+                    <td className="px-4 py-3">
+                      <div className="flex gap-1.5">
+                        {req.status === 'pending' && (
+                          <button onClick={() => { setAssignRequest(req); setAssignTeamId(''); }}
+                            className="flex items-center gap-1 px-2 py-1 bg-blue-600 text-white rounded-lg text-xs font-semibold hover:bg-blue-700 transition-colors">
+                            <Users2 size={11} /> Assign
+                          </button>
+                        )}
+                        {(req.status === 'responding' || req.status === 'in_progress') && (
+                          <button onClick={() => handleComplete(req.id)}
+                            className="flex items-center gap-1 px-2 py-1 bg-green-600 text-white rounded-lg text-xs font-semibold hover:bg-green-700 transition-colors">
+                            <CheckCircle size={11} /> Complete
+                          </button>
+                        )}
+                        {req.status !== 'completed' && req.status !== 'cancelled' && (
+                          <button onClick={() => handleCancel(req.id)}
+                            className="flex items-center gap-1 px-2 py-1 bg-red-50 text-red-600 rounded-lg text-xs font-semibold hover:bg-red-100 transition-colors">
+                            <XCircle size={11} /> Cancel
+                          </button>
+                        )}
+                        <button onClick={() => setViewRequest(req)}
+                          className="flex items-center gap-1 px-2 py-1 rounded-lg text-xs font-semibold transition-colors"
+                          style={btnSecondary}>
+                          <User size={11} /> View
+                        </button>
+                        <button onClick={() => openGoogleMaps(req)}
+                          className="flex items-center gap-1 px-2 py-1 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700 transition-colors">
+                          <Navigation size={11} /> Nav
+                        </button>
+                      </div>
+                    </td>
+                  </motion.tr>
+                ))}
+              </tbody>
+            </table>
+
+            {/* Mobile cards */}
+            <div className="md:hidden divide-y" style={{ borderColor: darkMode ? '#1E2D45' : '#F8FAFC' }}>
+              {filtered.map((req) => (
+                <motion.div key={req.id} initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+                  className="px-4 py-3">
+                  <div className="flex items-start justify-between gap-2 mb-1.5">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <div className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 ${
+                        req.status === 'pending' ? 'bg-red-100' : req.status === 'completed' ? 'bg-green-100' : 'bg-blue-100'
+                      }`}>
+                        <AlertCircle size={13} className={req.status === 'pending' ? 'text-red-600' : req.status === 'completed' ? 'text-green-600' : 'text-blue-600'} />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-bold capitalize leading-tight truncate" style={{ color: textPrimary }}>
+                          {req.emergency_type.replace(/_/g, ' ')}
+                        </p>
+                        <p className="text-xs truncate" style={{ color: textMuted }}>{req.user?.full_name} · {req.user?.barangay}</p>
+                      </div>
                     </div>
-                    <div className="text-xs text-slate-400 mb-2 pl-9 flex items-center gap-2 flex-wrap">
-                      <span>{req.victim_count} victim{req.victim_count > 1 ? 's' : ''}</span>
-                      <span>·</span>
-                      <span>{formatRelative(req.created_at)}</span>
-                      {req.assigned_team && <span className="text-blue-600 font-medium">{req.assigned_team.team_name}</span>}
-                    </div>
-                    <div className="pl-9 flex gap-1.5 flex-wrap">
-                      {req.status === 'pending' && (
-                        <button onClick={() => { setAssignRequest(req); setAssignTeamId(''); }}
-                          className="flex items-center gap-1 px-2.5 py-1 bg-blue-600 text-white rounded-lg text-xs font-semibold hover:bg-blue-700 transition-colors">
-                          <Users2 size={11} /> Assign
-                        </button>
-                      )}
-                      {(req.status === 'responding' || req.status === 'in_progress') && (
-                        <button onClick={() => handleComplete(req.id)}
-                          className="flex items-center gap-1 px-2.5 py-1 bg-green-600 text-white rounded-lg text-xs font-semibold hover:bg-green-700 transition-colors">
-                          <CheckCircle size={11} /> Complete
-                        </button>
-                      )}
-                      {req.status !== 'completed' && req.status !== 'cancelled' && (
-                        <button onClick={() => handleCancel(req.id)}
-                          className="flex items-center gap-1 px-2.5 py-1 bg-red-50 text-red-600 rounded-lg text-xs font-semibold hover:bg-red-100 transition-colors">
-                          <XCircle size={11} /> Cancel
-                        </button>
-                      )}
-                      <button onClick={() => setViewRequest(req)}
-                        className="flex items-center gap-1 px-2.5 py-1 bg-slate-100 text-slate-700 rounded-lg text-xs font-semibold hover:bg-slate-200 transition-colors">
-                        <User size={11} /> View
+                    <span className="px-2.5 py-1 rounded-full text-xs font-semibold flex-shrink-0"
+                      style={getStatusStyle(req.status, darkMode)}>
+                      {RESCUE_STATUS_LABELS[req.status]}
+                    </span>
+                  </div>
+                  <div className="text-xs mb-2 pl-9 flex items-center gap-2 flex-wrap" style={{ color: textMuted }}>
+                    <span>{req.victim_count} victim{req.victim_count > 1 ? 's' : ''}</span>
+                    <span>·</span>
+                    <span>{formatRelative(req.created_at)}</span>
+                    {req.assigned_team && <span className="text-blue-600 font-medium">{req.assigned_team.team_name}</span>}
+                  </div>
+                  <div className="pl-9 flex gap-1.5 flex-wrap">
+                    {req.status === 'pending' && (
+                      <button onClick={() => { setAssignRequest(req); setAssignTeamId(''); }}
+                        className="flex items-center gap-1 px-2.5 py-1 bg-blue-600 text-white rounded-lg text-xs font-semibold hover:bg-blue-700 transition-colors">
+                        <Users2 size={11} /> Assign
                       </button>
-                      <button onClick={() => openGoogleMaps(req)}
-                        className="flex items-center gap-1 px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700 transition-colors">
-                        <Navigation size={11} /> Nav
+                    )}
+                    {(req.status === 'responding' || req.status === 'in_progress') && (
+                      <button onClick={() => handleComplete(req.id)}
+                        className="flex items-center gap-1 px-2.5 py-1 bg-green-600 text-white rounded-lg text-xs font-semibold hover:bg-green-700 transition-colors">
+                        <CheckCircle size={11} /> Complete
                       </button>
-                    </div>
+                    )}
+                    {req.status !== 'completed' && req.status !== 'cancelled' && (
+                      <button onClick={() => handleCancel(req.id)}
+                        className="flex items-center gap-1 px-2.5 py-1 bg-red-50 text-red-600 rounded-lg text-xs font-semibold hover:bg-red-100 transition-colors">
+                        <XCircle size={11} /> Cancel
+                      </button>
+                    )}
+                    <button onClick={() => setViewRequest(req)}
+                      className="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors"
+                      style={btnSecondary}>
+                      <User size={11} /> View
+                    </button>
+                    <button onClick={() => openGoogleMaps(req)}
+                      className="flex items-center gap-1 px-2.5 py-1 bg-emerald-600 text-white rounded-lg text-xs font-semibold hover:bg-emerald-700 transition-colors">
+                      <Navigation size={11} /> Nav
+                    </button>
                   </div>
                 </motion.div>
               ))}
@@ -339,13 +370,15 @@ export default function RescueRequestsPage() {
         {assignRequest && (
           <div className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
             <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 50 }}
-              className="bg-white rounded-t-3xl sm:rounded-2xl p-6 w-full sm:max-w-sm shadow-2xl">
-              <h3 className="text-lg font-bold text-slate-900 mb-1">Assign Rescue Team</h3>
-              <p className="text-sm text-slate-500 mb-4">
+              className="rounded-t-3xl sm:rounded-2xl p-6 w-full sm:max-w-sm shadow-2xl border"
+              style={{ backgroundColor: cardBg, borderColor: cardBorder }}>
+              <h3 className="text-lg font-bold mb-1" style={{ color: textPrimary }}>Assign Rescue Team</h3>
+              <p className="text-sm mb-4" style={{ color: textMuted }}>
                 #{assignRequest.id} — <span className="capitalize">{assignRequest.emergency_type.replace(/_/g, ' ')}</span> · {assignRequest.user?.barangay}
               </p>
               <select value={assignTeamId} onChange={(e) => setAssignTeamId(e.target.value)}
-                className="w-full px-4 py-3 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 mb-4">
+                className="w-full px-4 py-3 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 mb-4"
+                style={inputStyle}>
                 <option value="">Select available team</option>
                 {teams.filter((t) => t.status === 'available').map((team) => (
                   <option key={team.id} value={team.id}>{team.team_name} ({team.team_type.replace(/_/g, ' ')})</option>
@@ -357,7 +390,8 @@ export default function RescueRequestsPage() {
                   {assigning ? 'Assigning...' : 'Assign Team'}
                 </button>
                 <button onClick={() => setAssignRequest(null)}
-                  className="flex-1 py-3 bg-slate-100 text-slate-700 rounded-xl font-semibold hover:bg-slate-200 transition-colors text-sm">
+                  className="flex-1 py-3 rounded-xl font-semibold transition-colors text-sm"
+                  style={btnSecondary}>
                   Cancel
                 </button>
               </div>
@@ -371,21 +405,25 @@ export default function RescueRequestsPage() {
         {viewRequest && (
           <div className="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
             <motion.div initial={{ opacity: 0, y: 50 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: 50 }}
-              className="bg-white rounded-t-3xl sm:rounded-2xl w-full sm:max-w-md shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-              <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-slate-50 flex-shrink-0">
-                <h3 className="font-bold text-slate-900">Request Details</h3>
-                <button onClick={() => setViewRequest(null)} className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+              className="rounded-t-3xl sm:rounded-2xl w-full sm:max-w-md shadow-2xl overflow-hidden max-h-[90vh] flex flex-col border"
+              style={{ backgroundColor: cardBg, borderColor: cardBorder }}>
+              <div className="flex items-center justify-between px-5 py-4 border-b flex-shrink-0"
+                style={{ borderColor: cardBorder, backgroundColor: surfaceBg }}>
+                <h3 className="font-bold" style={{ color: textPrimary }}>Request Details</h3>
+                <button onClick={() => setViewRequest(null)}
+                  className="p-1.5 rounded-lg transition-colors"
+                  style={{ color: textMuted }}>
                   <X size={18} />
                 </button>
               </div>
               <div className="p-5 space-y-4 overflow-y-auto">
-                <div className="flex items-center gap-3 p-3 bg-slate-50 rounded-xl">
+                <div className="flex items-center gap-3 p-3 rounded-xl" style={{ backgroundColor: surfaceBg }}>
                   <div className="w-10 h-10 bg-blue-100 rounded-xl flex items-center justify-center text-blue-600 font-bold flex-shrink-0">
                     {viewRequest.user?.full_name?.[0] ?? '?'}
                   </div>
                   <div className="min-w-0">
-                    <p className="font-bold text-slate-900 truncate">{viewRequest.user?.full_name ?? '—'}</p>
-                    <p className="text-xs text-slate-500 truncate">{viewRequest.user?.email ?? '—'}</p>
+                    <p className="font-bold truncate" style={{ color: textPrimary }}>{viewRequest.user?.full_name ?? '—'}</p>
+                    <p className="text-xs truncate" style={{ color: textMuted }}>{viewRequest.user?.email ?? '—'}</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-2">
@@ -393,27 +431,28 @@ export default function RescueRequestsPage() {
                     <p className="text-xs text-red-400 mb-0.5">Type</p>
                     <p className="text-sm font-bold text-red-700 capitalize">{viewRequest.emergency_type.replace(/_/g, ' ')}</p>
                   </div>
-                  <div className="p-3 bg-slate-50 rounded-xl">
-                    <p className="text-xs text-slate-400 mb-0.5">Status</p>
-                    <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ${RESCUE_STATUS_COLORS[viewRequest.status]}`}>
+                  <div className="p-3 rounded-xl" style={{ backgroundColor: surfaceBg }}>
+                    <p className="text-xs mb-0.5" style={{ color: textMuted }}>Status</p>
+                    <span className="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold"
+                      style={getStatusStyle(viewRequest.status, darkMode)}>
                       {RESCUE_STATUS_LABELS[viewRequest.status]}
                     </span>
                   </div>
-                  <div className="p-3 bg-slate-50 rounded-xl">
-                    <p className="text-xs text-slate-400 mb-0.5">Phone</p>
-                    <p className="text-sm font-semibold text-slate-900">{viewRequest.user?.phone_number ?? '—'}</p>
+                  <div className="p-3 rounded-xl" style={{ backgroundColor: surfaceBg }}>
+                    <p className="text-xs mb-0.5" style={{ color: textMuted }}>Phone</p>
+                    <p className="text-sm font-semibold" style={{ color: textPrimary }}>{viewRequest.user?.phone_number ?? '—'}</p>
                   </div>
-                  <div className="p-3 bg-slate-50 rounded-xl">
-                    <p className="text-xs text-slate-400 mb-0.5">Barangay</p>
-                    <p className="text-sm font-semibold text-slate-900">{viewRequest.user?.barangay ?? '—'}</p>
+                  <div className="p-3 rounded-xl" style={{ backgroundColor: surfaceBg }}>
+                    <p className="text-xs mb-0.5" style={{ color: textMuted }}>Barangay</p>
+                    <p className="text-sm font-semibold" style={{ color: textPrimary }}>{viewRequest.user?.barangay ?? '—'}</p>
                   </div>
-                  <div className="p-3 bg-slate-50 rounded-xl">
-                    <p className="text-xs text-slate-400 mb-0.5">Victims</p>
-                    <p className="text-sm font-bold text-slate-900">{viewRequest.victim_count}</p>
+                  <div className="p-3 rounded-xl" style={{ backgroundColor: surfaceBg }}>
+                    <p className="text-xs mb-0.5" style={{ color: textMuted }}>Victims</p>
+                    <p className="text-sm font-bold" style={{ color: textPrimary }}>{viewRequest.victim_count}</p>
                   </div>
-                  <div className="p-3 bg-slate-50 rounded-xl">
-                    <p className="text-xs text-slate-400 mb-0.5">Reported</p>
-                    <p className="text-xs font-semibold text-slate-900">{formatDateTime(viewRequest.created_at)}</p>
+                  <div className="p-3 rounded-xl" style={{ backgroundColor: surfaceBg }}>
+                    <p className="text-xs mb-0.5" style={{ color: textMuted }}>Reported</p>
+                    <p className="text-xs font-semibold" style={{ color: textPrimary }}>{formatDateTime(viewRequest.created_at)}</p>
                   </div>
                 </div>
                 {viewRequest.assigned_team && (
@@ -423,25 +462,26 @@ export default function RescueRequestsPage() {
                   </div>
                 )}
                 {viewRequest.description && (
-                  <div className="p-3 bg-slate-50 rounded-xl">
-                    <p className="text-xs text-slate-400 mb-1">Description</p>
-                    <p className="text-sm text-slate-700">{viewRequest.description}</p>
+                  <div className="p-3 rounded-xl" style={{ backgroundColor: surfaceBg }}>
+                    <p className="text-xs mb-1" style={{ color: textMuted }}>Description</p>
+                    <p className="text-sm" style={{ color: textPrimary }}>{viewRequest.description}</p>
                   </div>
                 )}
-                <div className="p-3 bg-slate-50 rounded-xl">
-                  <p className="text-xs text-slate-400 mb-1">GPS Coordinates</p>
-                  <p className="text-sm font-mono text-slate-700">
+                <div className="p-3 rounded-xl" style={{ backgroundColor: surfaceBg }}>
+                  <p className="text-xs mb-1" style={{ color: textMuted }}>GPS Coordinates</p>
+                  <p className="text-sm font-mono" style={{ color: textPrimary }}>
                     {parseFloat(String(viewRequest.latitude)).toFixed(6)}, {parseFloat(String(viewRequest.longitude)).toFixed(6)}
                   </p>
                 </div>
               </div>
-              <div className="px-5 py-4 border-t border-slate-100 flex gap-3 flex-shrink-0">
+              <div className="px-5 py-4 border-t flex gap-3 flex-shrink-0" style={{ borderColor: cardBorder }}>
                 <button onClick={() => openGoogleMaps(viewRequest)}
                   className="flex-1 flex items-center justify-center gap-2 py-3 bg-emerald-600 text-white rounded-xl font-semibold hover:bg-emerald-700 transition-colors text-sm">
                   <Navigation size={15} /> Navigate
                 </button>
                 <button onClick={() => setViewRequest(null)}
-                  className="px-5 py-3 bg-slate-100 text-slate-700 rounded-xl font-semibold hover:bg-slate-200 transition-colors text-sm">
+                  className="px-5 py-3 rounded-xl font-semibold transition-colors text-sm"
+                  style={btnSecondary}>
                   Close
                 </button>
               </div>

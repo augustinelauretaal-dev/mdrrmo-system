@@ -9,7 +9,7 @@ import { api } from '@/lib/axios-instance';
 import { DashboardStats } from '@/types/api.types';
 import { useSettingsStore } from '@/store/settingsStore';
 import { formatRelative } from '@/lib/formatters';
-import { RESCUE_STATUS_COLORS, RESCUE_STATUS_LABELS } from '@/lib/constants';
+import { RESCUE_STATUS_COLORS, RESCUE_STATUS_STYLES, RESCUE_STATUS_LABELS, getStatusStyle } from '@/lib/constants';
 
 const CHART_COLORS = ['#1D4ED8', '#10B981', '#F59E0B', '#DC2626', '#8B5CF6'];
 
@@ -28,11 +28,11 @@ export default function AdminDashboardPage() {
   const [loading, setLoading] = useState(true);
   const { darkMode } = useSettingsStore();
 
-  const cardBg     = darkMode ? '#161B22' : '#FFFFFF';
-  const cardBorder  = darkMode ? '#30363D' : '#F1F5F9';
-  const surfaceBg   = darkMode ? '#0D1117' : '#F8FAFC';
-  const textPrimary = darkMode ? '#E6EDF3' : '#0F172A';
-  const textMuted   = darkMode ? '#8B949E' : '#64748B';
+  const cardBg     = darkMode ? '#111827' : '#FFFFFF';
+  const cardBorder  = darkMode ? '#1E2D45' : '#F1F5F9';
+  const surfaceBg   = darkMode ? '#0A0F1E' : '#F8FAFC';
+  const textPrimary = darkMode ? '#F1F5F9' : '#0F172A';
+  const textMuted   = darkMode ? '#64748B' : '#64748B';
   const tooltipStyle = darkMode
     ? { backgroundColor: '#1C2333', border: '1px solid #30363D', borderRadius: '12px', fontSize: '12px', color: '#E6EDF3' }
     : { backgroundColor: '#ffffff', border: '1px solid #e2e8f0', borderRadius: '12px', fontSize: '12px', color: '#111827' };
@@ -85,8 +85,8 @@ export default function AdminDashboardPage() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-2xl font-black text-slate-900">Dashboard Overview</h1>
-        <p className="text-slate-500 text-sm mt-1">Real-time monitoring — Santo Domingo, Nueva Ecija</p>
+        <h1 className="text-2xl font-black" style={{ color: textPrimary }}>Dashboard Overview</h1>
+        <p className="text-sm mt-1" style={{ color: textMuted }}>Real-time monitoring — Santo Domingo, Nueva Ecija</p>
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -207,7 +207,8 @@ export default function AdminDashboardPage() {
                     </td>
                     <td className="px-6 py-4 text-sm capitalize" style={{ color: textMuted }}>{req.emergency_type.replace(/_/g, ' ')}</td>
                     <td className="px-6 py-4">
-                      <span className={`inline-flex px-2.5 py-1 rounded-full text-xs font-semibold ${RESCUE_STATUS_COLORS[req.status]}`}>
+                      <span className="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold"
+                        style={getStatusStyle(req.status, darkMode)}>
                         {RESCUE_STATUS_LABELS[req.status]}
                       </span>
                     </td>

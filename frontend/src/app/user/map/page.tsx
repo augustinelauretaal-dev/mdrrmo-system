@@ -7,11 +7,12 @@ import { useMap } from 'react-leaflet';
 import L from 'leaflet';
 import {
   Building, Navigation, X, MapPin, Users, Phone,
-  CheckCircle, AlertTriangle, XCircle, List, ChevronRight, ChevronLeft,
+  CheckCircle, AlertTriangle, XCircle, List,
 } from 'lucide-react';
 import { EvacuationCenter, CenterStatus } from '@/types/evacuation.types';
 import { trackingService } from '@/features/tracking/services/trackingService';
 import { useSettingsStore } from '@/store/settingsStore';
+import { useAppStore } from '@/store/appStore';
 import { MAP_CENTER, MAP_ZOOM } from '@/lib/constants';
 import { cn } from '@/lib/utils';
 
@@ -80,6 +81,8 @@ export default function UserMapPage() {
   const [isClient, setIsClient] = useState(false);
   const [panelOpen, setPanelOpen] = useState(true);
   const { darkMode } = useSettingsStore();
+  const { sidebarOpen } = useAppStore();
+  const sidebarWidth = sidebarOpen ? 256 : 0;
 
   useEffect(() => { setIsClient(true); }, []);
 
@@ -126,8 +129,8 @@ export default function UserMapPage() {
   return (
     // Break out of the layout padding — fill from TopNav (64px) to bottom
     <div
-      className="fixed left-0 right-0 bottom-0"
-      style={{ top: 64, zIndex: 10 }}
+      className="fixed right-0 bottom-0"
+      style={{ top: 64, left: sidebarWidth, zIndex: 10, transition: 'left 0.3s' }}
     >
       {/* Full-bleed map */}
       {isClient ? (
@@ -198,17 +201,8 @@ export default function UserMapPage() {
         </div>
       )}
 
-      {/* ── LIVE badge ── */}
-      <div className="absolute top-4 left-4 z-[400] flex items-center gap-2 bg-white rounded-xl shadow-lg px-3 py-2">
-        <div className="relative flex items-center justify-center w-4 h-4">
-          <span className="absolute inline-flex w-4 h-4 rounded-full bg-green-500 opacity-75 animate-ping" />
-          <span className="relative inline-flex w-2.5 h-2.5 rounded-full bg-green-600" />
-        </div>
-        <span className="text-xs font-semibold text-slate-700">LIVE</span>
-      </div>
-
-      {/* ── Stats pill ── */}
-      <div className="absolute top-4 left-20 z-[400] hidden sm:flex items-center gap-3 bg-white rounded-xl shadow-lg px-3 py-2">
+      {/* ── Stats pill (top center) ── */}
+      <div className="absolute top-4 left-1/2 -translate-x-1/2 z-[400] flex items-center gap-3 bg-white rounded-xl shadow-lg px-4 py-2">
         {(Object.entries(statusConfig) as [CenterStatus, typeof statusConfig[CenterStatus]][]).map(([key, cfg]) => {
           const count = centers.filter((c) => c.status === key).length;
           return (
@@ -222,14 +216,26 @@ export default function UserMapPage() {
         <span className="text-xs text-slate-500">{totalOcc.toLocaleString()} / {totalCap.toLocaleString()} occupied</span>
       </div>
 
-      {/* ── Panel toggle button ── */}
-      <button
-        onClick={() => setPanelOpen((v) => !v)}
-        className="absolute top-4 right-4 z-[400] w-9 h-9 bg-white rounded-xl shadow-lg flex items-center justify-center text-slate-600 hover:text-slate-900 transition-colors"
-        title={panelOpen ? 'Hide panel' : 'Show centers'}
-      >
-        {panelOpen ? <ChevronRight size={16} /> : <List size={16} />}
-      </button>
+      {/* ── LIVE badge (bottom left) ── */}
+      <div className="absolute bottom-6 left-4 z-[400] flex items-center gap-2 bg-white rounded-xl shadow-lg px-3 py-2">
+        <div className="relative flex items-center justify-center w-4 h-4">
+          <span className="absolute inline-flex w-4 h-4 rounded-full bg-green-500 opacity-75 animate-ping" />
+          <span className="relative inline-flex w-2.5 h-2.5 rounded-full bg-green-600" />
+        </div>
+        <span className="text-xs font-semibold text-slate-700">LIVE</span>
+      </div>
+
+      {/* ── Panel toggle button (only when panel is closed) ── */}
+      {!panelOpen && (
+        <button
+          onClick={() => setPanelOpen(true)}
+          className="absolute top-4 right-4 z-[400] flex items-center gap-2 bg-white rounded-xl shadow-lg px-3 py-2 text-slate-600 hover:text-slate-900 transition-colors"
+          title="Show centers"
+        >
+          <List size={15} />
+          <span className="text-xs font-semibold">Centers</span>
+        </button>
+      )}
 
       {/* ── Side panel ── */}
       <AnimatePresence>
@@ -261,7 +267,7 @@ export default function UserMapPage() {
               </div>
               <button
                 onClick={() => setPanelOpen(false)}
-                className="w-7 h-7 flex items-center justify-center rounded-lg transition-colors"
+                className="w-7 h-7 flex items-center justify-center rounded-lg hover:bg-slate-100 transition-colors"
                 style={{ color: darkMode ? '#8B949E' : '#94A3B8' }}
               >
                 <X size={15} />

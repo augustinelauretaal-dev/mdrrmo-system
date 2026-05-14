@@ -14,6 +14,7 @@ class DatabaseSeeder extends Seeder
             RescueTeamSeeder::class,
             StaffSeeder::class,
             CitizenSeeder::class,
+            HighlightSeeder::class,
         ]);
     }
 }

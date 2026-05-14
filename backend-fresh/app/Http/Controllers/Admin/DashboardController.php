@@ -33,4 +33,18 @@ class DashboardController extends Controller
 
         return response()->json(['data' => $stats]);
     }
+
+    public function publicStats(): JsonResponse
+    {
+        $stats = Cache::remember('public_stats', 60, function () {
+            return [
+                'barangays'          => 24,
+                'citizens'           => User::where('role', 'user')->where('is_active', true)->count(),
+                'rescue_teams'       => RescueTeam::count(),
+                'evacuation_centers' => EvacuationCenter::count(),
+            ];
+        });
+
+        return response()->json(['data' => $stats]);
+    }
 }

@@ -15,14 +15,17 @@ use App\Http\Controllers\Admin\EvacuationController;
 use App\Http\Controllers\Admin\TeamController;
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\ReportController;
+use App\Http\Controllers\Admin\HighlightController;
 use App\Http\Controllers\Tracking\LocationController;
 use App\Http\Controllers\Tracking\MapController;
 
 // Public routes
+Route::get('/highlights', [HighlightController::class, 'public']);
 Route::post('/auth/register', [RegisterController::class, 'register']);
 Route::post('/auth/login', [LoginController::class, 'login']);
 Route::post('/auth/forgot-password', [PasswordController::class, 'forgotPassword']);
 Route::post('/auth/reset-password', [PasswordController::class, 'resetPassword']);
+Route::get('/public/stats', [DashboardController::class, 'publicStats']);
 
 Route::middleware('auth:sanctum')->group(function () {
 
@@ -95,5 +98,13 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('/admin/reports/daily-emergencies', [ReportController::class, 'dailyEmergencies']);
         Route::get('/admin/reports/registrations', [ReportController::class, 'userRegistrations']);
         Route::get('/admin/reports/rescue-per-team', [ReportController::class, 'rescuePerTeam']);
+
+        // Highlights / News
+        Route::get('/admin/highlights', [HighlightController::class, 'index']);
+        Route::post('/admin/highlights', [HighlightController::class, 'store']);
+        Route::put('/admin/highlights/{id}', [HighlightController::class, 'update']);
+        Route::patch('/admin/highlights/{id}', [HighlightController::class, 'update']);
+        Route::delete('/admin/highlights/{id}', [HighlightController::class, 'destroy']);
+        Route::patch('/admin/highlights/{id}/toggle-active', [HighlightController::class, 'toggleActive']);
     });
 });

@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 import { UserSidebar } from '@/components/navigation/UserSidebar';
 import { TopNav } from '@/components/navigation/TopNav';
 import { SOSButton } from '@/components/dashboard/UserDashboard/SOSButton';
@@ -15,6 +15,8 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
   const { sidebarOpen, setSidebarOpen } = useAppStore();
   const { darkMode } = useSettingsStore();
   const router = useRouter();
+  const pathname = usePathname();
+  const isMapPage = pathname === '/user/map';
 
   useUserNotifications();
 
@@ -51,7 +53,7 @@ export default function UserLayout({ children }: { children: React.ReactNode }) 
       <UserSidebar />
       <div className={`flex flex-col min-h-screen transition-all duration-300 ${sidebarOpen ? 'lg:ml-64' : 'ml-0'}`}>
         <TopNav title="Citizen Portal" />
-        <main className="flex-1 p-3 sm:p-4 lg:p-6 pb-20 lg:pb-6">
+        <main className={isMapPage ? 'flex-1 overflow-hidden' : 'flex-1 p-3 sm:p-4 lg:p-6 pb-20 lg:pb-6'}>
           {children}
         </main>
       </div>

@@ -2,16 +2,22 @@
 
 import { useState } from 'react';
 import { Lock, Loader2, Save, Eye, EyeOff } from 'lucide-react';
+import { useSettingsStore } from '@/store/settingsStore';
 import { api } from '@/lib/axios-instance';
 import toast from 'react-hot-toast';
 
-const inputCls = 'w-full px-4 py-2.5 pr-10 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500';
-const labelCls = 'block text-xs font-semibold text-slate-600 mb-1.5';
-
 export default function AdminPasswordSettings() {
+  const { darkMode } = useSettingsStore();
   const [form, setForm] = useState({ current_password: '', password: '', password_confirmation: '' });
   const [show, setShow] = useState({ current: false, new: false, confirm: false });
   const [saving, setSaving] = useState(false);
+
+  const cardBg      = darkMode ? '#161B22' : '#FFFFFF';
+  const cardBorder  = darkMode ? '#30363D' : '#F1F5F9';
+  const surfaceBg   = darkMode ? '#0D1117' : '#F8FAFC';
+  const textPrimary = darkMode ? '#E6EDF3' : '#0F172A';
+  const textMuted   = darkMode ? '#8B949E' : '#64748B';
+  const inputStyle  = { backgroundColor: darkMode ? '#0D1117' : '#FFFFFF', borderColor: darkMode ? '#30363D' : '#E2E8F0', color: darkMode ? '#E6EDF3' : '#0F172A' };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,53 +37,42 @@ export default function AdminPasswordSettings() {
     }
   };
 
+  const fields = [
+    { label: 'Current Password', key: 'current_password' as const, showKey: 'current' as const },
+    { label: 'New Password',     key: 'password' as const,          showKey: 'new' as const },
+    { label: 'Confirm New Password', key: 'password_confirmation' as const, showKey: 'confirm' as const },
+  ];
+
   return (
-    <div className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-      <div className="px-6 py-4 border-b border-slate-100 bg-slate-50 flex items-center gap-3">
-        <div className="w-8 h-8 bg-blue-100 rounded-xl flex items-center justify-center">
-          <Lock size={16} className="text-blue-600" />
+    <div className="rounded-2xl border overflow-hidden" style={{ backgroundColor: cardBg, borderColor: cardBorder }}>
+      <div className="px-6 py-4 border-b flex items-center gap-3" style={{ borderColor: cardBorder, backgroundColor: surfaceBg }}>
+        <div className="w-8 h-8 rounded-xl flex items-center justify-center" style={{ backgroundColor: darkMode ? '#1E3A5F' : '#DBEAFE' }}>
+          <Lock size={16} style={{ color: '#2563EB' }} />
         </div>
-        <h2 className="font-bold text-slate-900">Change Password</h2>
+        <h2 className="font-bold" style={{ color: textPrimary }}>Change Password</h2>
       </div>
       <div className="p-6">
         <form onSubmit={handleSubmit} className="space-y-4 max-w-md">
-
-          <div>
-            <label className={labelCls}>Current Password</label>
-            <div className="relative">
-              <input type={show.current ? 'text' : 'password'} value={form.current_password} required className={inputCls}
-                onChange={(e) => setForm((f) => ({ ...f, current_password: e.target.value }))} />
-              <button type="button" onClick={() => setShow((s) => ({ ...s, current: !s.current }))}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
-                {show.current ? <EyeOff size={15} /> : <Eye size={15} />}
-              </button>
+          {fields.map(({ label, key, showKey }) => (
+            <div key={key}>
+              <label className="block text-xs font-semibold mb-1.5" style={{ color: textMuted }}>{label}</label>
+              <div className="relative">
+                <input
+                  type={show[showKey] ? 'text' : 'password'}
+                  value={form[key]} required
+                  onChange={(e) => setForm((f) => ({ ...f, [key]: e.target.value }))}
+                  className="w-full px-4 py-2.5 pr-10 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  style={inputStyle}
+                />
+                <button type="button"
+                  onClick={() => setShow((s) => ({ ...s, [showKey]: !s[showKey] }))}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 transition-colors"
+                  style={{ color: textMuted }}>
+                  {show[showKey] ? <EyeOff size={15} /> : <Eye size={15} />}
+                </button>
+              </div>
             </div>
-          </div>
-
-          <div>
-            <label className={labelCls}>New Password</label>
-            <div className="relative">
-              <input type={show.new ? 'text' : 'password'} value={form.password} required className={inputCls}
-                onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} />
-              <button type="button" onClick={() => setShow((s) => ({ ...s, new: !s.new }))}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
-                {show.new ? <EyeOff size={15} /> : <Eye size={15} />}
-              </button>
-            </div>
-          </div>
-
-          <div>
-            <label className={labelCls}>Confirm New Password</label>
-            <div className="relative">
-              <input type={show.confirm ? 'text' : 'password'} value={form.password_confirmation} required className={inputCls}
-                onChange={(e) => setForm((f) => ({ ...f, password_confirmation: e.target.value }))} />
-              <button type="button" onClick={() => setShow((s) => ({ ...s, confirm: !s.confirm }))}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600">
-                {show.confirm ? <EyeOff size={15} /> : <Eye size={15} />}
-              </button>
-            </div>
-          </div>
-
+          ))}
           <button type="submit" disabled={saving}
             className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 disabled:opacity-50 transition-colors text-sm">
             {saving ? <><Loader2 size={15} className="animate-spin" /> Saving...</> : <><Save size={15} /> Update Password</>}

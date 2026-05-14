@@ -6,6 +6,7 @@ import { Users2, Phone, Plus, Pencil, Trash2, X, Save, Loader2, UserPlus, UserMi
 import { api } from '@/lib/axios-instance';
 import { RescueTeam } from '@/types/rescue.types';
 import { User } from '@/types/user.types';
+import { useSettingsStore } from '@/store/settingsStore';
 import toast from 'react-hot-toast';
 
 const STATUS_COLORS: Record<string, { bg: string; text: string }> = {

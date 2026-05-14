@@ -13,7 +13,7 @@ import { api } from '@/lib/axios-instance';
 import { UserAlert } from '@/types/common.types';
 import { formatRelative, formatDateTime } from '@/lib/formatters';
 import { motion, AnimatePresence } from 'framer-motion';
-import { RESCUE_STATUS_COLORS, RESCUE_STATUS_LABELS } from '@/lib/constants';
+import { RESCUE_STATUS_COLORS, RESCUE_STATUS_STYLES, RESCUE_STATUS_LABELS, getStatusStyle } from '@/lib/constants';
 
 interface TopNavProps {
   title: string;
@@ -63,8 +63,8 @@ function LiveClock({ darkMode }: { darkMode: boolean }) {
   return (
     <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl border transition-colors"
       style={{
-        backgroundColor: darkMode ? '#161B22' : '#F0F4FF',
-        borderColor: darkMode ? '#30363D' : '#DBEAFE',
+        backgroundColor: darkMode ? '#111827' : '#EFF6FF',
+        borderColor: darkMode ? '#1E2D45' : '#DBEAFE',
       }}>
       <Clock size={13} style={{ color: darkMode ? '#8B949E' : '#2563EB' }} />
       <div className="text-right">
@@ -84,7 +84,7 @@ function HoverBtn({ onClick, className, children, ariaLabel }: {
   return (
     <button onClick={onClick} aria-label={ariaLabel}
       className={cn('transition-colors rounded-lg', className)}
-      onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = darkMode ? '#1C2333' : '#F0F4FF'; }}
+      onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = darkMode ? '#1A2235' : '#EFF6FF'; }}
       onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = ''; }}>
       {children}
     </button>
@@ -103,6 +103,7 @@ export function TopNav({ title }: TopNavProps) {
   const [loadingAlerts, setLoadingAlerts] = useState(false);
   const [open, setOpen] = useState(false);
   const [selectedNotif, setSelectedNotif] = useState<AdminNotification | null>(null);
+  const [selectedUserAlert, setSelectedUserAlert] = useState<UserAlert | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   const totalUnread = isAdmin ? unreadCount : userAlerts.filter((a) => !a.is_read).length;
@@ -149,12 +150,12 @@ export function TopNav({ title }: TopNavProps) {
     } catch {}
   };
 
-  const dropdownBg = darkMode ? '#161B22' : '#FFFFFF';
-  const dropdownBorder = darkMode ? '#30363D' : '#E5E7EB';
-  const headerBg = darkMode ? '#0D1117' : '#F5F7FA';
-  const notifHoverBg = darkMode ? '#1C2333' : '#F5F7FA';
-  const navBg = darkMode ? '#0D1117' : '#FFFFFF';
-  const navBorder = darkMode ? '#21262D' : '#F1F5F9';
+  const dropdownBg = darkMode ? '#111827' : '#FFFFFF';
+  const dropdownBorder = darkMode ? '#1E2D45' : '#E5E7EB';
+  const headerBg = darkMode ? '#0A0F1E' : '#F8FAFC';
+  const notifHoverBg = darkMode ? '#1A2235' : '#F8FAFC';
+  const navBg = darkMode ? '#0A0F1E' : '#FFFFFF';
+  const navBorder = darkMode ? '#1E2D45' : '#F1F5F9';
 
   return (
     <>
@@ -243,9 +244,9 @@ export function TopNav({ title }: TopNavProps) {
                         <button key={notif.id}
                           onClick={() => { markRead(notif.id); setSelectedNotif(notif); setOpen(false); }}
                           className="w-full flex items-start gap-3 px-4 py-3.5 transition-colors text-left border-b"
-                          style={{ borderColor: dropdownBorder, backgroundColor: !notif.is_read ? (darkMode ? '#1C2333' : '#FFF5F5') : 'transparent' }}
+                          style={{ borderColor: dropdownBorder, backgroundColor: !notif.is_read ? (darkMode ? '#1A2235' : '#FFF5F5') : 'transparent' }}
                           onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = notifHoverBg; }}
-                          onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = !notif.is_read ? (darkMode ? '#1a1a2e' : '#FFF5F5') : 'transparent'; }}
+                          onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = !notif.is_read ? (darkMode ? '#1A2235' : '#FFF5F5') : 'transparent'; }}
                         >
                           <div className={cn('w-9 h-9 rounded-xl flex items-center justify-center flex-shrink-0 mt-0.5',
                             notif.type === 'rescue_request' ? 'bg-red-100 text-red-600' : 'bg-blue-100 text-blue-600')}>
@@ -297,11 +298,11 @@ export function TopNav({ title }: TopNavProps) {
                         const Icon = alertIcons[alert.alert_type] || Bell;
                         const color = alertColors[alert.alert_type] || 'bg-slate-100 text-slate-600';
                         return (
-                          <button key={alert.id} onClick={() => markUserAlertRead(alert.id)}
+                          <button key={alert.id} onClick={() => { markUserAlertRead(alert.id); setSelectedUserAlert(alert); setOpen(false); }}
                             className="w-full flex items-start gap-3 px-4 py-3 transition-colors text-left border-b"
-                            style={{ borderColor: dropdownBorder, backgroundColor: !alert.is_read ? (darkMode ? '#1C2333' : '#EFF6FF') : 'transparent' }}
+                            style={{ borderColor: dropdownBorder, backgroundColor: !alert.is_read ? (darkMode ? '#1A2235' : '#EFF6FF') : 'transparent' }}
                             onMouseEnter={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = notifHoverBg; }}
-                            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = !alert.is_read ? (darkMode ? '#0f1f3d' : '#EFF6FF') : 'transparent'; }}
+                            onMouseLeave={(e) => { (e.currentTarget as HTMLElement).style.backgroundColor = !alert.is_read ? (darkMode ? '#1A2235' : '#EFF6FF') : 'transparent'; }}
                           >
                             <div className={cn('w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5', color)}>
                               <Icon size={15} />
@@ -393,7 +394,8 @@ export function TopNav({ title }: TopNavProps) {
                     </div>
                     <div className="p-3 bg-slate-50 rounded-xl">
                       <p className="text-xs text-slate-400 mb-0.5">Status</p>
-                      <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ${RESCUE_STATUS_COLORS[selectedNotif.data.status]}`}>
+                      <span className="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold"
+                        style={getStatusStyle(selectedNotif.data.status, darkMode)}>
                         {RESCUE_STATUS_LABELS[selectedNotif.data.status]}
                       </span>
                     </div>
@@ -452,6 +454,93 @@ export function TopNav({ title }: TopNavProps) {
           </motion.div>
         </div>
       )}
+    </AnimatePresence>
+    {/* User Alert Detail Modal */}
+    <AnimatePresence>
+      {selectedUserAlert && (() => {
+        const Icon = alertIcons[selectedUserAlert.alert_type] || Bell;
+        const color = alertColors[selectedUserAlert.alert_type] || 'bg-slate-100 text-slate-600';
+        const headerColors: Record<string, string> = {
+          announcement: 'bg-blue-50 border-blue-100',
+          rescue_assigned: 'bg-green-50 border-green-100',
+          rescue_cancelled: 'bg-red-50 border-red-100',
+          evacuation_order: 'bg-orange-50 border-orange-100',
+          weather_warning: 'bg-yellow-50 border-yellow-100',
+          team_update: 'bg-purple-50 border-purple-100',
+        };
+        const headerCls = headerColors[selectedUserAlert.alert_type] || 'bg-slate-50 border-slate-100';
+        return (
+          <div className="fixed inset-0 bg-black/50 z-[200] flex items-center justify-center p-4"
+            onClick={() => setSelectedUserAlert(null)}>
+            <motion.div
+              initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
+              className="bg-white rounded-2xl w-full max-w-md shadow-2xl overflow-hidden"
+              onClick={(e) => e.stopPropagation()}
+            >
+              {/* Header */}
+              <div className={`flex items-center justify-between px-5 py-4 border-b ${headerCls}`}>
+                <div className="flex items-center gap-3">
+                  <div className={cn('w-9 h-9 rounded-xl flex items-center justify-center', color)}>
+                    <Icon size={18} />
+                  </div>
+                  <div>
+                    <p className="font-bold text-slate-900 text-sm">{selectedUserAlert.title}</p>
+                    <p className="text-xs text-slate-500">{formatRelative(selectedUserAlert.created_at)}</p>
+                  </div>
+                </div>
+                <button onClick={() => setSelectedUserAlert(null)}
+                  className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-white rounded-lg transition-colors">
+                  <X size={18} />
+                </button>
+              </div>
+
+              {/* Body */}
+              <div className="p-5 space-y-3">
+                {/* Type badge */}
+                <span className={cn('inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-1 rounded-lg', color)}>
+                  <Icon size={11} />
+                  {selectedUserAlert.alert_type.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase())}
+                </span>
+
+                {/* Message */}
+                <div className="p-4 bg-slate-50 rounded-xl">
+                  <p className="text-xs text-slate-400 mb-1 font-semibold">Message</p>
+                  <p className="text-sm text-slate-700 leading-relaxed">{selectedUserAlert.message}</p>
+                </div>
+
+                {/* Extra data fields if present */}
+                {selectedUserAlert.data && Object.keys(selectedUserAlert.data).length > 0 && (
+                  <div className="grid grid-cols-2 gap-2">
+                    {Object.entries(selectedUserAlert.data).map(([key, val]) => (
+                      typeof val === 'string' || typeof val === 'number' ? (
+                        key !== 'id' && !key.endsWith('_id') ? (
+                          <div key={key} className="p-3 bg-slate-50 rounded-xl">
+                            <p className="text-xs text-slate-400 mb-0.5 capitalize">{key.replace(/_/g, ' ')}</p>
+                            <p className="text-sm font-semibold text-slate-800 truncate">{String(val)}</p>
+                          </div>
+                        ) : null
+                      ) : null
+                    ))}
+                  </div>
+                )}
+
+                <p className="text-xs text-slate-400">
+                  Received: {formatDateTime(selectedUserAlert.created_at)}
+                </p>
+              </div>
+
+              {/* Footer */}
+              <div className="px-5 py-4 border-t border-slate-100">
+                <button
+                  onClick={() => setSelectedUserAlert(null)}
+                  className="w-full py-2.5 bg-slate-100 text-slate-700 rounded-xl text-sm font-semibold hover:bg-slate-200 transition-colors">
+                  Close
+                </button>
+              </div>
+            </motion.div>
+          </div>
+        );
+      })()}
     </AnimatePresence>
     </>
   );

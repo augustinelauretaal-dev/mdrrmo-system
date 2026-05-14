@@ -5,7 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { AlertCircle, MapPin, Clock, XCircle, X, Users } from 'lucide-react';
 import { rescueService } from '@/features/rescue/services/rescueService';
 import { RescueRequest } from '@/types/rescue.types';
-import { RESCUE_STATUS_COLORS, RESCUE_STATUS_LABELS, EMERGENCY_TYPES } from '@/lib/constants';
+import { RESCUE_STATUS_COLORS, RESCUE_STATUS_STYLES, RESCUE_STATUS_LABELS, EMERGENCY_TYPES, getStatusStyle } from '@/lib/constants';
 import { formatRelative } from '@/lib/formatters';
 import { api } from '@/lib/axios-instance';
 import { useSettingsStore } from '@/store/settingsStore';
@@ -18,12 +18,12 @@ export default function UserRequestsPage() {
   const [selected, setSelected] = useState<RescueRequest | null>(null);
   const { darkMode } = useSettingsStore();
 
-  const cardBg     = darkMode ? '#161B22' : '#FFFFFF';
-  const cardBorder = darkMode ? '#30363D' : '#F1F5F9';
-  const textPrimary = darkMode ? '#E6EDF3' : '#0F172A';
-  const textMuted   = darkMode ? '#8B949E' : '#4B5563';
-  const dividerColor = darkMode ? '#21262D' : '#F1F5F9';
-  const detailBg   = darkMode ? '#0D1117' : '#F8FAFC';
+  const cardBg     = darkMode ? '#111827' : '#FFFFFF';
+  const cardBorder = darkMode ? '#1E2D45' : '#F1F5F9';
+  const textPrimary = darkMode ? '#F1F5F9' : '#0F172A';
+  const textMuted   = darkMode ? '#64748B' : '#4B5563';
+  const dividerColor = darkMode ? '#1E2D45' : '#F1F5F9';
+  const detailBg   = darkMode ? '#0A0F1E' : '#F8FAFC';
 
   useEffect(() => {
     const fetch = async () => {
@@ -115,7 +115,8 @@ export default function UserRequestsPage() {
                       <p className="text-sm font-bold truncate" style={{ color: textPrimary }}>
                         {getEmergencyLabel(req.emergency_type)}
                       </p>
-                      <span className={`px-2 py-0.5 rounded-full text-xs font-semibold flex-shrink-0 ${RESCUE_STATUS_COLORS[req.status]}`}>
+                      <span className="px-2.5 py-1 rounded-full text-xs font-semibold flex-shrink-0"
+                        style={getStatusStyle(req.status, darkMode)}>
                         {RESCUE_STATUS_LABELS[req.status]}
                       </span>
                     </div>
@@ -182,7 +183,8 @@ export default function UserRequestsPage() {
               <div className="flex-1 p-6 space-y-4 overflow-y-auto">
                 {/* Status badge */}
                 <div className="flex items-center gap-2">
-                  <span className={`px-3 py-1 rounded-full text-sm font-semibold ${RESCUE_STATUS_COLORS[selected.status]}`}>
+                  <span className="px-3 py-1 rounded-full text-sm font-semibold"
+                    style={getStatusStyle(selected.status, darkMode)}>
                     {RESCUE_STATUS_LABELS[selected.status]}
                   </span>
                 </div>

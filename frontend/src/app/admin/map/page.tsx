@@ -6,7 +6,7 @@ import { AlertCircle, Users2, CheckCircle, Clock, User, Navigation, X, XCircle, 
 import dynamic from 'next/dynamic';
 import { rescueService } from '@/features/rescue/services/rescueService';
 import { RescueRequest, RescueTeam } from '@/types/rescue.types';
-import { RESCUE_STATUS_COLORS, RESCUE_STATUS_LABELS } from '@/lib/constants';
+import { RESCUE_STATUS_COLORS, RESCUE_STATUS_STYLES, RESCUE_STATUS_LABELS, getStatusStyle } from '@/lib/constants';
 import { formatRelative } from '@/lib/formatters';
 import { api } from '@/lib/axios-instance';
 import { MAP_CENTER } from '@/lib/constants';
@@ -33,11 +33,11 @@ export default function AdminMapPage() {
   const [assigning, setAssigning] = useState(false);
   const [viewRequest, setViewRequest] = useState<RescueRequest | null>(null);
   const { darkMode } = useSettingsStore();
-  const cardBg    = darkMode ? '#161B22' : '#FFFFFF';
-  const cardBorder = darkMode ? '#30363D' : '#F1F5F9';
-  const textPrimary = darkMode ? '#E6EDF3' : '#0F172A';
-  const textMuted   = darkMode ? '#8B949E' : '#64748B';
-  const hoverBg     = darkMode ? '#1C2333' : '#F8FAFC';
+  const cardBg    = darkMode ? '#111827' : '#FFFFFF';
+  const cardBorder = darkMode ? '#1E2D45' : '#F1F5F9';
+  const textPrimary = darkMode ? '#F1F5F9' : '#0F172A';
+  const textMuted   = darkMode ? '#64748B' : '#64748B';
+  const hoverBg     = darkMode ? '#1A2235' : '#F8FAFC';
 
   const focusRequest = (req: RescueRequest) => {
     setFocusLocation([req.latitude, req.longitude]);
@@ -212,7 +212,8 @@ export default function AdminMapPage() {
                         <p className="text-xs truncate" style={{ color: textMuted }}>{req.user?.full_name} · {req.user?.barangay}</p>
                       </div>
                     </div>
-                    <span className={`px-2 py-0.5 rounded-full text-xs font-semibold flex-shrink-0 ${RESCUE_STATUS_COLORS[req.status]}`}>
+                    <span className="px-2.5 py-1 rounded-full text-xs font-semibold flex-shrink-0"
+                      style={getStatusStyle(req.status, darkMode)}>
                       {RESCUE_STATUS_LABELS[req.status]}
                     </span>
                   </div>
@@ -321,7 +322,8 @@ export default function AdminMapPage() {
                   </div>
                   <div className="p-3 bg-slate-50 rounded-xl">
                     <p className="text-xs text-slate-400 mb-0.5">Status</p>
-                    <span className={`inline-flex px-2 py-0.5 rounded-full text-xs font-semibold ${RESCUE_STATUS_COLORS[viewRequest.status]}`}>
+                    <span className="inline-flex px-2.5 py-1 rounded-full text-xs font-semibold"
+                      style={getStatusStyle(viewRequest.status, darkMode)}>
                       {RESCUE_STATUS_LABELS[viewRequest.status]}
                     </span>
                   </div>

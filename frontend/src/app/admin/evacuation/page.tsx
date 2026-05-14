@@ -62,11 +62,11 @@ export default function EvacuationPage() {
 
   const { darkMode } = useSettingsStore();
 
-  const cardBg      = darkMode ? '#161B22' : '#FFFFFF';
-  const cardBorder  = darkMode ? '#30363D' : '#F1F5F9';
-  const textPrimary = darkMode ? '#E6EDF3' : '#0F172A';
-  const textMuted   = darkMode ? '#8B949E' : '#64748B';
-  const surfaceBg   = darkMode ? '#0D1117' : '#F8FAFC';
+  const cardBg      = darkMode ? '#111827' : '#FFFFFF';
+  const cardBorder  = darkMode ? '#1E2D45' : '#F1F5F9';
+  const textPrimary = darkMode ? '#F1F5F9' : '#0F172A';
+  const textMuted   = darkMode ? '#64748B' : '#64748B';
+  const surfaceBg   = darkMode ? '#0A0F1E' : '#F8FAFC';
 
   useEffect(() => { setIsClient(true); }, []);
 
@@ -208,15 +208,19 @@ export default function EvacuationPage() {
 
       {/* ── Summary cards ── */}
       <div className="grid grid-cols-3 gap-3 flex-shrink-0">
-        {[
-          { label: 'Total Centers',  value: centers.length,                         bg: '#EFF6FF', color: '#1D4ED8' },
-          { label: 'Open Centers',   value: openCount,                              bg: '#ECFDF5', color: '#059669' },
-          { label: 'Total Capacity', value: `${totalOccupancy} / ${totalCapacity}`, bg: '#FFF7ED', color: '#C2410C' },
-        ].map((s) => (
+        {(darkMode ? [
+          { label: 'Total Centers',  value: centers.length,                         color: '#60A5FA', bg: '#0F2040', border: '#1E2D45' },
+          { label: 'Open Centers',   value: openCount,                              color: '#34D399', bg: '#071A10', border: '#0D2E1A' },
+          { label: 'Total Capacity', value: `${totalOccupancy} / ${totalCapacity}`, color: '#FB923C', bg: '#1C0E00', border: '#2A1500' },
+        ] : [
+          { label: 'Total Centers',  value: centers.length,                         color: '#1D4ED8', bg: '#EFF6FF', border: '#BFDBFE' },
+          { label: 'Open Centers',   value: openCount,                              color: '#059669', bg: '#ECFDF5', border: '#A7F3D0' },
+          { label: 'Total Capacity', value: `${totalOccupancy} / ${totalCapacity}`, color: '#C2410C', bg: '#FFF7ED', border: '#FED7AA' },
+        ]).map((s) => (
           <div key={s.label} className="p-4 rounded-2xl border"
-            style={{ backgroundColor: s.bg, borderColor: s.color + '30', color: s.color }}>
-            <p className="text-xs font-semibold opacity-70">{s.label}</p>
-            <p className="text-2xl font-black mt-1">{s.value}</p>
+            style={{ backgroundColor: s.bg, borderColor: s.border, color: s.color }}>
+            <p className="text-xs font-semibold uppercase tracking-wide opacity-80">{s.label}</p>
+            <p className="text-2xl font-black mt-1 truncate">{s.value}</p>
           </div>
         ))}
       </div>

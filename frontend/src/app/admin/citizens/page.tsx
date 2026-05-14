@@ -8,14 +8,42 @@ import { User as UserType } from '@/types/user.types';
 import { formatDate } from '@/lib/formatters';
 import { useDebounce } from '@/hooks/useDebounce';
 import { BARANGAYS } from '@/lib/constants';
+import { useSettingsStore } from '@/store/settingsStore';
 import toast from 'react-hot-toast';
 
 type Role = 'user' | 'admin' | 'staff';
 
-const ROLE_COLORS: Record<string, { bg: string; text: string; label: string }> = {
-  user:  { bg: '#D1FAE5', text: '#065F46', label: 'Citizen' },
-  admin: { bg: '#DBEAFE', text: '#1E40AF', label: 'Admin' },
-  staff: { bg: '#FEF3C7', text: '#92400E', label: 'Staff' },
+const ROLE_STYLES: Record<string, {
+  light: { bg: string; text: string; border: string };
+  dark:  { bg: string; text: string; border: string };
+  label: string;
+}> = {
+  user:  {
+    light: { bg: '#ECFDF5', text: '#065F46', border: '#A7F3D0' },
+    dark:  { bg: '#071A10', text: '#34D399', border: '#0D2E1A' },
+    label: 'Citizen',
+  },
+  admin: {
+    light: { bg: '#EFF6FF', text: '#1E40AF', border: '#BFDBFE' },
+    dark:  { bg: '#0F2040', text: '#60A5FA', border: '#1E2D45' },
+    label: 'Admin',
+  },
+  staff: {
+    light: { bg: '#FFFBEB', text: '#92400E', border: '#FDE68A' },
+    dark:  { bg: '#1C1500', text: '#FBBF24', border: '#2A1F00' },
+    label: 'Staff',
+  },
+};
+
+const STATUS_STYLES = {
+  active: {
+    light: { bg: '#ECFDF5', text: '#065F46', border: '#A7F3D0' },
+    dark:  { bg: '#071A10', text: '#34D399', border: '#0D2E1A' },
+  },
+  inactive: {
+    light: { bg: '#F8FAFC', text: '#475569', border: '#E2E8F0' },
+    dark:  { bg: '#1A2235', text: '#64748B', border: '#1E2D45' },
+  },
 };
 
 const ROLE_ICON: Record<string, React.ReactNode> = {
@@ -32,15 +60,25 @@ const EMPTY_FORM = {
 type CreateForm = typeof EMPTY_FORM;
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
+  const { darkMode } = useSettingsStore();
+  const cardBg     = darkMode ? '#161B22' : '#FFFFFF';
+  const cardBorder = darkMode ? '#30363D' : '#F1F5F9';
+  const surfaceBg  = darkMode ? '#0D1117' : '#F8FAFC';
+  const textPrimary = darkMode ? '#E6EDF3' : '#0F172A';
+  const textMuted   = darkMode ? '#8B949E' : '#64748B';
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm"
       onClick={onClose}>
       <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.95 }}
-        className="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden"
+        className="rounded-2xl shadow-xl w-full max-w-lg overflow-hidden"
+        style={{ backgroundColor: cardBg }}
         onClick={(e) => e.stopPropagation()}>
-        <div className="flex items-center justify-between px-6 py-4 border-b border-slate-100 bg-slate-50">
-          <h3 className="font-bold text-slate-900">{title}</h3>
-          <button onClick={onClose} className="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg transition-colors">
+        <div className="flex items-center justify-between px-6 py-4 border-b"
+          style={{ borderColor: cardBorder, backgroundColor: surfaceBg }}>
+          <h3 className="font-bold" style={{ color: textPrimary }}>{title}</h3>
+          <button onClick={onClose}
+            className="p-1.5 rounded-lg transition-colors hover:bg-slate-100"
+            style={{ color: textMuted }}>
             <X size={18} />
           </button>
         </div>
@@ -190,16 +228,27 @@ export default function CitizensPage() {
     return () => window.removeEventListener('keydown', handler);
   }, [showCreate, editUser, deleteUser, saving, deleting, createForm, editForm]);
 
-  const inputCls = 'w-full px-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500';
-  const labelCls = 'block text-xs font-semibold text-slate-600 mb-1.5';
+  const { darkMode } = useSettingsStore();
+  const cardBg       = darkMode ? '#111827' : '#FFFFFF';
+  const cardBorder   = darkMode ? '#1E2D45' : '#F1F5F9';
+  const surfaceBg    = darkMode ? '#0A0F1E' : '#F8FAFC';
+  const textPrimary  = darkMode ? '#F1F5F9' : '#0F172A';
+  const textMuted    = darkMode ? '#64748B' : '#64748B';
+  const inputStyle   = { backgroundColor: darkMode ? '#0D1424' : '#FFFFFF', borderColor: darkMode ? '#1E2D45' : '#E2E8F0', color: darkMode ? '#E2E8F0' : '#0F172A' };
+  const btnSecondary = { backgroundColor: darkMode ? '#1A2235' : '#F1F5F9', color: darkMode ? '#CBD5E1' : '#374151', border: `1px solid ${darkMode ? '#1E2D45' : '#E2E8F0'}` };
+  const inputCls     = 'w-full px-4 py-2.5 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500';
+  const labelCls     = 'block text-xs font-semibold mb-1.5';
+  // Helper to spread both className and style on inputs
+  const inp = { className: inputCls, style: inputStyle };
+  const lbl = { className: labelCls, style: { color: textMuted } };
 
   return (
     <div className="space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black text-slate-900">Users</h1>
-          <p className="text-slate-500 text-sm mt-1">{total} total users</p>
+          <h1 className="text-2xl font-black" style={{ color: textPrimary }}>Users</h1>
+          <p className="text-sm mt-1" style={{ color: textMuted }}>{total} total users</p>
         </div>
         <button onClick={() => { setShowCreate(true); setCreateForm(EMPTY_FORM); }}
           className="flex items-center gap-2 px-4 py-2.5 bg-blue-600 text-white rounded-xl font-semibold hover:bg-blue-700 transition-colors text-sm">
@@ -210,10 +259,11 @@ export default function CitizensPage() {
       {/* Filters */}
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1 max-w-md">
-          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+          <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2" style={{ color: textMuted }} />
           <input type="text" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }}
             placeholder="Search by name, email, barangay..."
-            className="w-full pl-9 pr-4 py-2.5 border border-slate-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white" />
+            className="w-full pl-9 pr-4 py-2.5 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            style={inputStyle} />
         </div>
         <div className="flex gap-2">
           {(['all', 'user', 'staff', 'admin'] as const).map((r) => (
@@ -231,97 +281,100 @@ export default function CitizensPage() {
       </div>
 
       {/* Table */}
-      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+      <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+        className="rounded-2xl border shadow-sm overflow-hidden"
+        style={{ backgroundColor: cardBg, borderColor: cardBorder }}>
         <div className="overflow-x-auto">
           <table className="w-full">
             <thead>
-              <tr className="bg-slate-50 border-b border-slate-100">
-                <th className="text-left text-xs font-semibold text-slate-500 px-6 py-3">User</th>
-                <th className="text-left text-xs font-semibold text-slate-500 px-6 py-3">Role</th>
-                <th className="text-left text-xs font-semibold text-slate-500 px-6 py-3">Contact</th>
-                <th className="text-left text-xs font-semibold text-slate-500 px-6 py-3">Barangay</th>
-                <th className="text-left text-xs font-semibold text-slate-500 px-6 py-3">Location</th>
-                <th className="text-left text-xs font-semibold text-slate-500 px-6 py-3">Status</th>
-                <th className="text-left text-xs font-semibold text-slate-500 px-6 py-3">Joined</th>
-                <th className="text-left text-xs font-semibold text-slate-500 px-6 py-3">Actions</th>
+              <tr style={{ backgroundColor: surfaceBg, borderBottom: `1px solid ${cardBorder}` }}>
+                {['User','Role','Contact','Barangay','Location','Status','Joined','Actions'].map((h) => (
+                  <th key={h} className="text-left text-xs font-semibold px-6 py-3" style={{ color: textMuted }}>{h}</th>
+                ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-50">
+            <tbody>
               {loading ? (
                 Array.from({ length: 5 }).map((_, i) => (
-                  <tr key={i}>
+                  <tr key={i} style={{ borderBottom: `1px solid ${cardBorder}` }}>
                     {Array.from({ length: 8 }).map((_, j) => (
-                      <td key={j} className="px-6 py-4"><div className="h-4 bg-slate-100 rounded animate-pulse" /></td>
+                      <td key={j} className="px-6 py-4">
+                        <div className="h-4 rounded animate-pulse"
+                          style={{ backgroundColor: darkMode ? '#1C2333' : '#F1F5F9' }} />
+                      </td>
                     ))}
                   </tr>
                 ))
               ) : users.length === 0 ? (
                 <tr>
                   <td colSpan={8} className="px-6 py-12 text-center">
-                    <User size={36} className="text-slate-200 mx-auto mb-2" />
-                    <p className="text-slate-400 text-sm">No users found</p>
+                    <User size={36} className="mx-auto mb-2" style={{ color: darkMode ? '#30363D' : '#E2E8F0' }} />
+                    <p className="text-sm" style={{ color: textMuted }}>No users found</p>
                   </td>
                 </tr>
               ) : (
                 users.map((u) => {
-                  const roleColor = ROLE_COLORS[u.role] || ROLE_COLORS.user;
+                  const roleStyle = (ROLE_STYLES[u.role] ?? ROLE_STYLES.user)[darkMode ? 'dark' : 'light'];
+                  const statusStyle = STATUS_STYLES[u.is_active ? 'active' : 'inactive'][darkMode ? 'dark' : 'light'];
                   return (
-                    <tr key={u.id} className="hover:bg-slate-50 transition-colors group">
+                    <tr key={u.id} className="transition-colors group"
+                      style={{ borderBottom: `1px solid ${cardBorder}` }}
+                      onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = darkMode ? '#1A2235' : '#F8FAFC')}
+                      onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = '')}>
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-3">
                           <div className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold flex-shrink-0"
-                            style={{ backgroundColor: roleColor.bg, color: roleColor.text }}>
+                            style={{ backgroundColor: roleStyle.bg, color: roleStyle.text, border: `1px solid ${roleStyle.border}` }}>
                             {u.full_name[0]?.toUpperCase()}
                           </div>
                           <div>
-                            <p className="text-sm font-semibold text-slate-900">{u.full_name}</p>
-                            <p className="text-xs text-slate-500">{u.email}</p>
+                            <p className="text-sm font-semibold" style={{ color: textPrimary }}>{u.full_name}</p>
+                            <p className="text-xs" style={{ color: textMuted }}>{u.email}</p>
                           </div>
                         </div>
                       </td>
                       <td className="px-6 py-4">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold"
-                          style={{ backgroundColor: roleColor.bg, color: roleColor.text }}>
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border"
+                          style={{ backgroundColor: roleStyle.bg, color: roleStyle.text, borderColor: roleStyle.border }}>
                           {ROLE_ICON[u.role] ?? ROLE_ICON.user}
-                          {roleColor.label}
+                          {(ROLE_STYLES[u.role] ?? ROLE_STYLES.user).label}
                         </span>
                       </td>
                       <td className="px-6 py-4">
-                        <div className="flex items-center gap-1.5 text-sm text-slate-600">
-                          <Phone size={13} className="text-slate-400" />
+                        <div className="flex items-center gap-1.5 text-sm" style={{ color: textMuted }}>
+                          <Phone size={13} style={{ color: darkMode ? '#6E7681' : '#94A3B8' }} />
                           {u.phone_number || '—'}
                         </div>
                       </td>
-                      <td className="px-6 py-4 text-sm text-slate-700">{u.barangay || '—'}</td>
+                      <td className="px-6 py-4 text-sm" style={{ color: textMuted }}>{u.barangay || '—'}</td>
                       <td className="px-6 py-4">
                         {u.latitude ? (
-                          <div className="flex items-center gap-1.5 text-xs text-green-600">
+                          <div className="flex items-center gap-1.5 text-xs text-green-500">
                             <MapPin size={13} /> Sharing
                           </div>
                         ) : (
-                          <span className="text-xs text-slate-400">Not sharing</span>
+                          <span className="text-xs" style={{ color: darkMode ? '#6E7681' : '#94A3B8' }}>Not sharing</span>
                         )}
                       </td>
                       <td className="px-6 py-4">
                         <button onClick={() => toggleActive(u)}
-                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold transition-opacity hover:opacity-80"
-                          style={{
-                            backgroundColor: u.is_active ? '#D1FAE5' : '#F1F5F9',
-                            color: u.is_active ? '#065F46' : '#6B7280',
-                          }}>
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold border transition-opacity hover:opacity-80"
+                          style={{ backgroundColor: statusStyle.bg, color: statusStyle.text, borderColor: statusStyle.border }}>
                           {u.is_active ? <UserCheck size={11} /> : <UserX size={11} />}
                           {u.is_active ? 'Active' : 'Inactive'}
                         </button>
                       </td>
-                      <td className="px-6 py-4 text-xs text-slate-500">{formatDate(u.created_at)}</td>
+                      <td className="px-6 py-4 text-xs" style={{ color: textMuted }}>{formatDate(u.created_at)}</td>
                       <td className="px-6 py-4">
                         <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
                           <button onClick={() => openEdit(u)}
-                            className="p-1.5 text-slate-400 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors">
+                            className="p-1.5 rounded-lg transition-colors hover:bg-blue-50 hover:text-blue-600"
+                            style={{ color: textMuted }}>
                             <Pencil size={14} />
                           </button>
                           <button onClick={() => setDeleteUser(u)}
-                            className="p-1.5 text-slate-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors">
+                            className="p-1.5 rounded-lg transition-colors hover:bg-red-50 hover:text-red-600"
+                            style={{ color: textMuted }}>
                             <Trash2 size={14} />
                           </button>
                         </div>
@@ -335,13 +388,16 @@ export default function CitizensPage() {
         </div>
 
         {lastPage > 1 && (
-          <div className="px-6 py-4 border-t border-slate-100 flex items-center justify-between">
-            <p className="text-xs text-slate-500">Page {page} of {lastPage}</p>
+          <div className="px-6 py-4 border-t flex items-center justify-between"
+            style={{ borderColor: cardBorder }}>
+            <p className="text-xs" style={{ color: textMuted }}>Page {page} of {lastPage}</p>
             <div className="flex gap-2">
               <button onClick={() => setPage((p) => Math.max(1, p - 1))} disabled={page === 1}
-                className="px-3 py-1.5 text-xs border border-slate-200 rounded-lg disabled:opacity-40 hover:bg-slate-50 transition-colors">Previous</button>
+                className="px-3 py-1.5 text-xs border rounded-lg disabled:opacity-40 transition-colors"
+                style={{ borderColor: cardBorder, color: textMuted, backgroundColor: cardBg }}>Previous</button>
               <button onClick={() => setPage((p) => Math.min(lastPage, p + 1))} disabled={page === lastPage}
-                className="px-3 py-1.5 text-xs border border-slate-200 rounded-lg disabled:opacity-40 hover:bg-slate-50 transition-colors">Next</button>
+                className="px-3 py-1.5 text-xs border rounded-lg disabled:opacity-40 transition-colors"
+                style={{ borderColor: cardBorder, color: textMuted, backgroundColor: cardBg }}>Next</button>
             </div>
           </div>
         )}
@@ -398,7 +454,8 @@ export default function CitizensPage() {
                 {saving ? <><Loader2 size={15} className="animate-spin" /> Creating...</> : <><Save size={15} /> Create User</>}
               </button>
               <button onClick={() => setShowCreate(false)}
-                className="px-5 py-2.5 bg-slate-100 text-slate-600 rounded-xl font-semibold hover:bg-slate-200 transition-colors text-sm">
+                className="px-5 py-2.5 rounded-xl font-semibold transition-colors text-sm"
+                style={btnSecondary}>
                 Cancel
               </button>
             </div>
@@ -445,7 +502,8 @@ export default function CitizensPage() {
                 {saving ? <><Loader2 size={15} className="animate-spin" /> Saving...</> : <><Save size={15} /> Save Changes</>}
               </button>
               <button onClick={() => setEditUser(null)}
-                className="px-5 py-2.5 bg-slate-100 text-slate-600 rounded-xl font-semibold hover:bg-slate-200 transition-colors text-sm">
+                className="px-5 py-2.5 rounded-xl font-semibold transition-colors text-sm"
+                style={btnSecondary}>
                 Cancel
               </button>
             </div>
@@ -456,8 +514,8 @@ export default function CitizensPage() {
         {deleteUser && (
           <Modal title="Delete User" onClose={() => setDeleteUser(null)}>
             <div className="p-6">
-              <p className="text-slate-600 text-sm">
-                Are you sure you want to delete <strong className="text-slate-900">{deleteUser.full_name}</strong>?
+              <p className="text-sm" style={{ color: textMuted }}>
+                Are you sure you want to delete <strong style={{ color: textPrimary }}>{deleteUser.full_name}</strong>?
                 This will permanently remove their account and all associated data.
               </p>
               <div className="flex gap-3 mt-6">
@@ -466,7 +524,8 @@ export default function CitizensPage() {
                   {deleting ? <><Loader2 size={15} className="animate-spin" /> Deleting...</> : <><Trash2 size={15} /> Delete</>}
                 </button>
                 <button onClick={() => setDeleteUser(null)}
-                  className="px-5 py-2.5 bg-slate-100 text-slate-600 rounded-xl font-semibold hover:bg-slate-200 transition-colors text-sm">
+                  className="px-5 py-2.5 rounded-xl font-semibold transition-colors text-sm"
+                  style={btnSecondary}>
                   Cancel
                 </button>
               </div>
